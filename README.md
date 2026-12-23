@@ -2,6 +2,8 @@
 
 AI-assisted Python error analysis and practice exercises.
 
+[Live demo](https://bugly-eight.vercel.app)
+
 Bugly helps learners understand tracebacks, inspect a suggested correction and practise explaining the same kind of error. Google Gemini produces structured explanations, generates exercises and evaluates written answers.
 
 ## Features
