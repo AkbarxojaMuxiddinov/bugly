@@ -1,0 +1,928 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bugly — Python xatolari tahlili</title>
+<style>
+* {box-sizing:border-box}
+:root {
+  color-scheme:dark;
+  --bg:#101015; --panel:#191920; --inside:#141419; --text:#f6f5fd;
+  --muted:#aaa9bb; --edge:#30303c; --accent:#bba1ff; --soft:#24232d;
+  --grid:#ad9aff0c; --alert:#ff9b92;
+}
+.light {
+  color-scheme:light;
+  --bg:#f7f7fc; --panel:white; --inside:#fcfcff; --text:#201d30;
+  --muted:#646278; --edge:#dedde9; --accent:#7042ce; --soft:#f0edf9;
+  --grid:#7954b80b; --alert:#af312b;
+}
+body {margin:0; background:var(--bg); color:var(--text); font:16px/1.55 "Segoe UI",Arial,sans-serif}
+body:before {
+  content:""; position:absolute; inset:70px 0 auto; height:510px; z-index:-1;
+  background:linear-gradient(var(--grid) 1px,transparent 1px) center top/42px 42px,
+    linear-gradient(90deg,var(--grid) 1px,transparent 1px) center top/42px 42px,
+    radial-gradient(ellipse at 70% 25%,#8a5bf522,transparent 56%);
+  mask-image:linear-gradient(black,transparent)
+}
+button,textarea {font:inherit; color:inherit}
+button {cursor:pointer; background:none; border:0; padding:0; transition:background .18s,transform .18s,color .18s}
+button:active {transform:scale(.97)}
+button:focus-visible,summary:focus-visible {outline:2px solid var(--accent); outline-offset:3px}
+button:disabled {cursor:wait; opacity:.7}
+svg {width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round}
+header {border-bottom:1px solid var(--edge); background:var(--bg)}
+nav,.row,button,.brand {display:flex; align-items:center; gap:9px}
+nav {max-width:1160px; padding:0 28px; margin:auto; height:70px}
+.brand {font-size:24px; font-weight:750; letter-spacing:-1px; margin-right:auto}
+.brand .bug-mark {width:42px; height:42px; stroke:none; transition:transform .25s ease}
+.brand:hover .bug-mark {transform:rotate(-8deg)}
+.bug-eyes {transform-origin:21px 21px; animation:blink 5s infinite}
+@keyframes blink {0%, 92%, 98%, 100% {transform:scaleY(1)} 95% {transform:scaleY(.08)}}
+@media (max-width:650px) {.brand .bug-mark {width:35px;height:35px}}
+#guide,#theme {color:var(--muted); padding:9px; font-size:14px; border-radius:9px}
+#theme {border:1px solid var(--edge); margin-left:10px}
+button:hover {color:var(--accent)}
+#guide:hover,#theme:hover,.chips button:hover {background:var(--soft); color:var(--accent)}
+main {width:min(890px,90%); margin:clamp(48px,9vh,102px) auto 60px}
+.intro {position:relative; margin-bottom:32px}
+h1 {font-size:clamp(36px,4.5vw,58px); line-height:1.12; letter-spacing:-.055em; margin:0 0 14px; font-weight:700}
+h1 [data-translate="accent"] {color:var(--accent)}
+p {margin:0; color:var(--muted)}
+.intro p {font-size:17px}
+form,article,dialog {background:var(--panel); border:1px solid var(--edge); border-radius:20px; overflow:hidden}
+form {box-shadow:0 18px 60px #0002,0 0 45px #936aff09}
+form:focus-within {border-color:#9471dd}
+.bar,.actions {justify-content:space-between; padding:14px 21px; font-size:14px}
+.bar {border-bottom:1px solid var(--edge); font-weight:600}
+.bar svg,.resultTitle svg {color:var(--accent)}
+.bar button,.count,.chips {color:var(--muted); font-weight:400; font-size:13px}
+.bar button {padding:5px 0}
+.bar button svg {color:inherit; width:16px}
+.editor {display:flex; background:var(--inside); padding:22px 0; height:clamp(225px,30vh,335px)}
+textarea,#lines,.chips button,.count,pre,code {font-family:Consolas,"Courier New",monospace}
+textarea,#lines {font-size:15px; line-height:26px; padding:0; margin:0}
+#lines {width:54px; flex:none; color:var(--muted); opacity:.58; text-align:right; padding-right:18px; overflow:hidden; border-right:1px solid var(--edge)}
+textarea {flex:1; min-width:0; margin:0 18px; background:none; resize:none; border:none; outline:none; caret-color:var(--accent); tab-size:4}
+textarea::placeholder {color:var(--muted); opacity:.78; white-space:pre-wrap}
+.actions {border-top:1px solid var(--edge)}
+.primary {background:#bc9aff; color:#201431; font-weight:650; border-radius:11px; padding:12px 19px; justify-content:center; font-size:15px}
+.primary:hover {background:#ceb4ff; color:#201431; transform:translateY(-1px)}
+kbd {font-size:12px; opacity:.7; margin-left:7px; font-weight:400}
+.chips {margin-top:23px; flex-wrap:wrap}
+.chips button {background:var(--panel); color:var(--text); border:1px solid var(--edge); border-radius:9px; padding:7px 12px}
+.chips button:before {content:""; width:7px; height:7px; border-radius:50%; background:#f9ab78}
+.chips button:nth-of-type(2):before {background:#6bd5bc}
+.chips button:nth-of-type(3):before {background:#b396fb}
+[hidden] {display:none}
+#notice {color:var(--alert); margin-top:12px}
+article {margin-top:28px; padding:24px; overflow-wrap:anywhere; animation:appear .3s ease-out}
+@keyframes appear {from {opacity:0; transform:translateY(8px)}}
+h2 {font-size:20px; margin:0 0 12px; letter-spacing:-.5px}
+details {border-top:1px solid var(--edge); padding-top:15px; margin-top:18px}
+summary {cursor:pointer; color:var(--accent); font-weight:600}
+details p {margin-top:12px}
+article p {white-space:pre-wrap}
+pre {background:var(--inside); padding:14px; border-radius:10px; overflow:auto; font-size:14px}
+#copy {font-size:14px; color:var(--accent); margin-top:14px}
+dialog {width:min(430px,92%); padding:25px; color:var(--text); overflow:auto}
+dialog::backdrop {background:#060513af; backdrop-filter:blur(4px)}
+dialog button {margin:20px 0 0 auto}
+@media(max-width:860px){
+  .intro p {font-size:15px; max-width:77%}
+}
+@media(max-width:650px){
+  nav {padding:0 5%; height:62px}
+  .brand {font-size:21px}
+  #guide {font-size:13px; padding:5px}
+  #theme {margin:0; padding:7px}
+  main {margin-top:38px}
+  h1 {font-size:clamp(31px,8.5vw,40px); max-width:70%}
+  h1 [data-translate="accent"] {display:block}
+  .intro {margin-bottom:22px}
+  .intro p {max-width:none}
+  .bar,.actions {padding:12px 14px}
+  .editor {height:235px; padding:16px 0}
+  #lines {width:33px; padding-right:10px}
+  textarea {font-size:16px; margin:0 10px}
+  kbd {display:none}
+  .primary {padding:12px 14px; font-size:14px}
+  .chips span {width:100%}
+  .chips {gap:6px; font-size:12px; margin-top:17px}
+  .chips button {padding:7px; gap:5px}
+  article {padding:17px}
+}
+@media(prefers-reduced-motion:reduce){* {animation:none!important; transition:none!important}}
+#sourceBox {margin:0;padding:12px 20px;border-top:1px solid var(--edge)}
+#source {display:block;width:100%;height:145px;margin:12px 0 0;padding:12px;border-radius:8px;background:var(--inside);outline:1px solid var(--edge)}
+#source:focus {outline-color:var(--accent)}
+#comparison {margin-top:20px;border-top:1px solid var(--edge);padding-top:16px}
+#comparison h3 {margin:0;font-size:17px}
+#diff {max-height:380px;overflow:auto;padding:0;tab-size:4}
+#diff span {display:block;width:max-content;min-width:100%;padding:2px 12px}
+#diff .del {background:#d253531e;border-left:3px solid #d25353}
+#diff .add {background:#4fbe8922;border-left:3px solid #4fbe89}
+#practice {margin-top:22px;padding:18px;border:1px solid var(--edge);border-radius:14px;background:linear-gradient(120deg,#9462ef14,transparent),var(--inside)}
+.practice-header {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.practice-header h2 {margin:0;font-size:18px}
+#startPractice {padding:9px 14px;border-radius:10px;color:var(--accent);background:var(--soft);font-weight:600}
+#startPractice:after {content:"↗";transition:transform .2s}
+#startPractice:hover:after {transform:translate(2px,-2px)}
+#exercise,#evaluation,#practiceStatus:not(:empty) {margin-top:16px}
+#exerciseCode {background:var(--panel);border-left:3px solid var(--accent);tab-size:4}
+#answer {display:block;margin:8px 0 14px;padding:12px;width:100%;font:inherit;line-height:1.5;background:var(--panel);border:1px solid var(--edge);border-radius:10px;resize:vertical}
+#answer:focus {border-color:var(--accent)}
+#evaluation {border-left:3px solid currentColor;padding-left:14px;color:var(--accent)}
+#evaluation.correct {color:#4dc79c}
+.light #evaluation.correct {color:#147658}
+#evaluation.incorrect {color:var(--alert)}
+#practiceStatus {color:var(--alert)}
+#practiceStatus.busy {color:var(--accent)}
+@media(prefers-reduced-motion:no-preference){
+  #exercise:not([hidden]),#evaluation:not([hidden]),article details[open] summary ~ * {animation:appear .28s ease-out}
+  #practiceStatus.busy:after, button.primary:disabled:after {content:"";display:inline-block;width:5px;height:5px;border-radius:50%;margin:0 19px 2px 8px;background:currentColor;box-shadow:8px 0,16px 0;animation:pulse .75s ease-in-out infinite alternate}
+  @keyframes pulse {to {opacity:.35;transform:translateY(-3px)}}
+  #practice button:hover:enabled {transform:translateY(-2px)}
+}
+@media(max-width:520px){#practice {padding:13px} #practice button {width:100%;justify-content:center} #answer {font-size:16px}}
+#language {
+  position:relative; isolation:isolate; display:flex; gap:0; padding:4px;
+  background:var(--inside); border:1px solid var(--edge); border-radius:15px
+}
+#language:before {
+  content:""; position:absolute; z-index:-1; inset:4px auto 4px 4px; width:var(--segment);
+  background:linear-gradient(125deg,#ddccff,#af8dff); border-radius:11px;
+  box-shadow:0 2px 12px #9362f836; transform:translateX(calc(var(--active,0)*100%));
+  transition:transform .38s cubic-bezier(.22,1.35,.36,1)
+}
+#language {--segment:44px}
+#language button {width:var(--segment); height:32px; justify-content:center; font-weight:650; font-size:13px; color:var(--muted); border-radius:10px}
+#language button:hover {color:var(--text)}
+#language button[aria-pressed=true] {color:#271743}
+#theme {margin:0;border-radius:14px;width:42px;height:42px;justify-content:center}
+#theme svg {transition:transform .5s}
+.light #theme svg {transform:rotate(140deg)}
+#theme .moon,.light #theme .sun {display:none}
+.light #theme .moon {display:block}
+nav {height:76px;gap:14px}
+main {margin-top:clamp(34px,6vh,72px);width:min(920px,91%)}
+.intro {margin-bottom:28px}
+h1 {font-size:clamp(43px,5vw,62px);line-height:1.05;letter-spacing:-.048em}
+h1 [data-translate="accent"] {display:block;width:fit-content;color:transparent;background:linear-gradient(105deg,#c3a3ff 14%,#a9adff 55%,#77e8d2);background-clip:text}
+.light h1 [data-translate="accent"] {background-image:linear-gradient(105deg,#6438bc,#5545bf,#007665)}
+.intro p {max-width:68%;font-size:16px}
+.orbit {position:absolute;right:1%;top:0;width:30%;height:100%;display:grid;place-items:center;pointer-events:none}
+.orbit:before {content:"";position:absolute;width:130%;aspect-ratio:1;background:radial-gradient(closest-side,#9664ff32,transparent)}
+.orbit .ring {position:absolute;width:95%;aspect-ratio:3;border:1px solid #ab90fa70;border-radius:50%;transform:rotate(-17deg)}
+.ring:before,.ring:after {content:"";position:absolute;top:46%;left:-3px;background:#ab8dfc;border-radius:100%;width:7px;height:7px;box-shadow:0 0 12px #a17fff}
+.ring:after {left:auto;right:1%;top:29%;background:#76e1d0}
+.orbit .ring:nth-child(2) {transform:rotate(24deg);width:82%;opacity:.6}
+.bot {width:47%;aspect-ratio:1.1;position:relative;transform:rotate(8deg);animation:drift 5s ease-in-out infinite}
+.bot-body {position:absolute;inset:0;border-radius:45% 45% 48% 48%;background:radial-gradient(ellipse at 35% 3%,#f6ebff,#c8aaff 38%,#9667ec 72%,#6636ae);box-shadow:inset 0 2px 3px #ffffffbd,inset 0 -6px 8px #5625ab80,0 18px 38px #6136ba50}
+.bot-face {position:absolute;inset:19% 8% 20%;border-radius:42% 42% 47% 47% / 58%;background:linear-gradient(165deg,#3d3157,#120e23 67%);box-shadow:0 2px 2px #eadbff,inset 0 3px 6px #09061c}
+.bot-face:after {content:"";position:absolute;bottom:23%;left:44%;width:12%;height:9%;border:2px solid #a9ffeb;border-top:0;border-radius:0 0 16px 16px}
+.eyes {position:absolute;inset:28% 22% 36%;display:flex;justify-content:space-between;animation:wink 5s infinite}
+.eyes:before,.eyes:after {content:"";width:19%;border-radius:30px;background:#91ffe3;box-shadow:0 0 12px #60ffd3a8}
+.aerial {position:absolute;left:31%;top:-17%;width:5%;height:28%;border-radius:10px;background:#a582eb;transform:rotate(-22deg)}
+.aerial:before {content:"";position:absolute;width:230%;left:-65%;aspect-ratio:1;background:#ba9aff;border-radius:50%;box-shadow:inset 1px 2px 4px #fff}
+.aerial:nth-child(2) {left:65%;transform:rotate(22deg)}
+.orbit b {position:absolute;color:var(--accent);font:700 clamp(15px,2vw,24px) Consolas,monospace;transform:rotate(-10deg);top:6%;left:10%}
+.orbit b:last-child {left:auto;right:9%;top:75%;transform:rotate(17deg)}
+@keyframes drift {50% {transform:translateY(-7px) rotate(-4deg)}}
+@keyframes wink {0%,45%,51%,100% {transform:scaleY(1)} 48% {transform:scaleY(.1)}}
+form {border-radius:22px;box-shadow:0 20px 60px #0002,0 0 0 5px #ae91ff07;transition:border-color .2s,box-shadow .2s}
+form:focus-within {box-shadow:0 0 0 4px #ac82fc15,0 15px 70px #885cd213}
+.bar {background:linear-gradient(100deg,#9771dc0e,transparent)}
+.bar button {padding:6px 10px;background:var(--soft);border-radius:8px}
+.editor {height:clamp(188px,25vh,300px);position:relative}
+#lines {border-radius:0}
+#sourceBox summary {font-size:14px}
+.primary {background:linear-gradient(112deg,#d3baff,#b192ff);box-shadow:0 4px 18px #a67afa26}
+.primary:hover {transform:translateY(-2px);box-shadow:0 6px 22px #a67afa42}
+.chips button {border-radius:20px}
+.chips button:hover {transform:translateY(-2px)}
+article {border-top:2px solid var(--accent)}
+@media(prefers-reduced-motion:no-preference){
+  main {animation:appear .45s ease-out}
+  form:has(button[type=submit]:disabled) .editor:after {content:"";position:absolute;left:0;right:0;height:30%;background:linear-gradient(transparent,#b19fff14);border-bottom:1px solid #b19fff70;animation:scan 1.9s ease-in-out infinite alternate;pointer-events:none}
+  @keyframes scan {from {top:0} to {top:70%}}
+}
+@media(max-width:700px){
+  nav {padding:0 4%;gap:6px;height:66px}
+  #guide span {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #guide {padding:6px}
+  #language {--segment:35px}
+  #language button {height:29px;font-size:12px}
+  #theme {width:36px;height:36px;padding:6px}
+  .brand {gap:5px;font-size:20px}
+  .brand .bug-mark {width:31px;height:31px}
+  h1 {max-width:73%;font-size:clamp(26px,7.6vw,40px)}
+  .intro p {max-width:100%;font-size:15px}
+  .orbit {height:clamp(65px,17vw,100px);right:0;width:27%}
+  .bot {width:57%}
+  .orbit b {font-size:12px;left:0;top:0}
+  .orbit b:last-child {right:0;top:80%}
+  .intro {margin-bottom:20px}
+  #sourceBox {padding:13px}
+  #sourceBox summary {font-size:13px}
+  .editor {height:200px}
+  .actions {flex-wrap:wrap}
+  .primary {font-size:14px;padding:12px}
+}
+@media(max-width:360px){
+  #language {--segment:31px}
+  .brand {font-size:18px}
+  .brand .bug-mark {width:26px}
+  .actions .primary {font-size:13px;padding:10px}
+}
+</style>
+</head>
+<body>
+<header>
+<nav>
+<div class="brand"><svg class="bug-mark" viewBox="0 0 42 42" aria-hidden="true">
+  <defs>
+    <linearGradient id="shell" x2="0.3" y2="1">
+      <stop stop-color="#e2ceff"/>
+      <stop offset="1" stop-color="#9662ff"/>
+    </linearGradient>
+  </defs>
+  <path d="M17 11 13 5m12 6 4-6M7 16l-5 6 5 6m28-12 5 6-5 6M15 32l-4 5m16-5 4 5" fill="none" stroke="var(--accent)" stroke-width="3"/>
+  <rect x="9" y="8" width="24" height="28" rx="12" fill="url(#shell)"/>
+  <rect x="11" y="14" width="20" height="13" rx="6.5" fill="#24183d"/>
+  <path class="bug-eyes" d="M17 19v3m8-3v3" stroke="#8dffe2" stroke-width="3"/>
+  <path d="M21 30v6" stroke="#583695" stroke-width="2"/>
+</svg>Bugly</div>
+<button id="guide"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2m0 3h.01"/></svg><span data-translate="guide">Qanday ishlaydi?</span></button>
+<div id="language" role="group" aria-label="Til / Язык / Language">
+  <button type="button" lang="uz" value="uz">UZ</button>
+  <button type="button" lang="ru" value="ru">RU</button>
+  <button type="button" lang="en" value="en">EN</button>
+</div>
+<button id="theme" aria-label="Rang rejimini almashtirish" data-translate-aria-label="theme"><svg class="moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></svg></button>
+</nav>
+</header>
+<main>
+<div class="intro">
+<h1><span data-translate="heading">Python xatosini</span> <span data-translate="accent">tahlil qiling</span></h1>
+<p><span data-translate="intro">AI xatoni o‘zbekcha tushuntiradi va yechim topishga yordam beradi.</span></p>
+<div class="orbit" aria-hidden="true">
+  <i class="ring"></i><i class="ring"></i><b>&lt;/&gt;</b>
+  <div class="bot">
+    <i class="aerial"></i><i class="aerial"></i>
+    <div class="bot-body"><div class="bot-face"><i class="eyes"></i></div></div>
+  </div>
+  <b>{ }</b>
+</div>
+</div>
+<form action="{% url 'debug' %}">
+{% csrf_token %}
+<div class="bar row">
+<label class="row" for="error"><svg viewBox="0 0 24 24"><path d="m5 5 7 7-7 7m9 0h6"/></svg><span data-translate="error">Xato matni</span></label>
+<button id="paste" type="button"><svg viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M8 5H5v16h14V5h-3"/></svg><span data-translate="paste">Joylash</span></button>
+<button type="button" id="clear" hidden><span data-translate="clear">Tozalash</span></button>
+</div>
+<div class="editor">
+<pre id="lines" aria-hidden="true">1</pre>
+<textarea wrap="off" id="error" required minlength="5" maxlength="5000" spellcheck="false" placeholder="Traceback yoki xato xabarini shu yerga joylang..." data-translate-placeholder="errorPlaceholder"></textarea>
+</div>
+<details id="sourceBox"><summary><span data-translate="sourceBox">Python kodini qo‘shish (ixtiyoriy)</span></summary>
+<label for="source" hidden><span data-translate="source">Asl Python kodi</span></label>
+<textarea id="source" maxlength="10000" wrap="off" spellcheck="false" placeholder="Xato bergan kodni shu yerga joylang" data-translate-placeholder="sourcePlaceholder"></textarea>
+</details>
+<div class="actions row">
+<span class="count">0 / 5000</span>
+<button class="primary" type="submit"><svg viewBox="0 0 24 24"><path d="m10 3 2.4 6.6L19 12l-6.6 2.4L10 21l-2.4-6.6L1 12l6.6-2.4ZM19 2v6m-3-3h6"/></svg><span data-translate="analyze">Tahlil qilish</span><kbd>Ctrl ↵</kbd></button>
+</div>
+</form>
+<p id="notice" role="alert"></p>
+<div class="row chips"><span><span data-translate="examples">Misolda sinab ko‘ring</span></span></div>
+<article hidden tabindex="-1">
+<h2 class="row resultTitle"><span data-translate="cause">Xato sababi</span></h2>
+<p id="cause"></p>
+<details><summary><span data-translate="hint">Ishorani ko‘rish</span></summary><p id="hint"></p></details>
+<details><summary><span data-translate="fix">Tuzatishni ko‘rish</span></summary><div id="fix"></div><button id="copy"><span data-translate="copy">Nusxalash</span></button></details>
+<section id="comparison" hidden><h3><span data-translate="compare">Kod taqqoslash</span></h3><p id="diffState"></p><pre id="diff" tabindex="0" aria-label="Asl va tuzatilgan qatorlar" data-translate-aria-label="diff"></pre></section>
+<section id="practice">
+  <div class="practice-header">
+    <h2 data-translate="practice"></h2>
+    <button id="startPractice" data-translate="start"></button>
+  </div>
+  <div id="exercise" hidden>
+    <p id="question"></p>
+    <pre id="exerciseCode" tabindex="0"></pre>
+    <label for="answer" data-translate="answerLabel"></label>
+    <textarea id="answer" maxlength="3000" rows="4"></textarea>
+    <button id="grade" class="primary" data-translate="checkAnswer"></button>
+    <div id="evaluation" role="status" hidden>
+      <strong id="verdict"></strong>
+      <p id="feedback"></p>
+    </div>
+  </div>
+  <p id="practiceStatus" role="status"></p>
+</section>
+</article>
+</main>
+<dialog>
+<h2><span data-translate="guide">Qanday ishlaydi?</span></h2>
+<p><span data-translate="guide1">Python terminalidagi xatoni ko‘chiring. Parol va kalitlarni olib tashlang. “Tahlil qilish”ni bossangiz, matn Gemini’ga yuboriladi.</span></p>
+<p style="margin-top:12px"><span data-translate="guide2">Avval sababini o‘qing. Mustaqil yechish uchun ishorani oching. Kerak bo‘lsa, tuzatishni ko‘rib, kodingizga mosligini tekshiring.</span></p>
+<button class="primary"><span data-translate="done">Tushundim</span></button>
+</dialog>
+<script>
+const $ = selector => document.querySelector(selector)
+const translations = {
+
+  "practice": [
+    "Xatoni tushundimmi?",
+    "Я понял ошибку?",
+    "Did I understand the error?"
+  ],
+  "start": [
+    "Mashq qilish",
+    "Начать упражнение",
+    "Try an exercise"
+  ],
+  "answerLabel": [
+    "Xato sababini va yechimini yozing",
+    "Объясните ошибку и предложите решение",
+    "Explain the cause and suggest a fix"
+  ],
+  "checkAnswer": [
+    "Javobni tekshirish",
+    "Проверить ответ",
+    "Check answer"
+  ],
+  "again": [
+    "Yangi mashq",
+    "Новое задание",
+    "New exercise"
+  ],
+  "creating": [
+    "Mashq tayyorlanmoqda",
+    "Готовим задание",
+    "Creating exercise"
+  ],
+  "grading": [
+    "Tekshirilmoqda",
+    "Проверяем ответ",
+    "Checking answer"
+  ],
+  "correct": [
+    "To‘g‘ri!",
+    "Верно!",
+    "Correct!"
+  ],
+  "partial": [
+    "Qisman to‘g‘ri",
+    "Частично верно",
+    "Partly correct"
+  ],
+  "incorrect": [
+    "Yana urinib ko‘ring",
+    "Попробуйте ещё раз",
+    "Try again"
+  ],
+  "shortAnswer": [
+    "Kamida 3 ta belgi yozing.",
+    "Введите хотя бы 3 символа.",
+    "Enter at least 3 characters."
+  ],
+  "retrying": ["AI vaqtincha band. Qayta urinilyapti", "ИИ занят. Повторяем запрос", "AI is busy. Retrying"],
+  "overloaded": ["AI hozir band. Birozdan keyin yana urinib ko‘ring.", "ИИ занят. Попробуйте чуть позже.", "AI is busy. Try again shortly."],
+  "quota": ["AI so‘rovlar limiti tugadi. Keyinroq urinib ko‘ring.", "Лимит запросов к ИИ исчерпан. Попробуйте позже.", "AI request limit reached. Try again later."],
+  "invalidPractice": ["Kiritilgan matnni tekshirib, qayta yuboring.", "Проверьте введённый текст и повторите запрос.", "Check your input and try again."],
+  "practiceError": [
+    "So‘rov bajarilmadi. Qayta urinib ko‘ring.",
+    "Не удалось выполнить запрос. Попробуйте ещё раз.",
+    "Request failed. Please try again."
+  ],
+  "expired": [
+    "Mashq topilmadi. Yangi mashq oching.",
+    "Задание не найдено. Начните новое.",
+    "Exercise not found. Start a new one."
+  ],
+  "title": [
+    "Bugly — Python xatolari tahlili",
+    "Bugly — анализ ошибок Python",
+    "Bugly — Python error analysis"
+  ],
+  "guide": [
+    "Qanday ishlaydi?",
+    "Как это работает?",
+    "How does it work?"
+  ],
+  "theme": [
+    "Rang rejimini almashtirish",
+    "Переключить цветовую тему",
+    "Switch color theme"
+  ],
+  "heading": [
+    "Python xatosini",
+    "Разберите",
+    "Understand your"
+  ],
+  "accent": [
+    "tahlil qiling",
+    "ошибку Python",
+    "Python error"
+  ],
+  "intro": [
+    "AI xatoni o‘zbekcha tushuntiradi va yechim topishga yordam beradi.",
+    "ИИ объяснит ошибку по-русски и поможет найти решение.",
+    "AI explains the error in English and helps you find a fix."
+  ],
+  "error": [
+    "Xato matni",
+    "Текст ошибки",
+    "Error message"
+  ],
+  "paste": [
+    "Joylash",
+    "Вставить",
+    "Paste"
+  ],
+  "clear": [
+    "Tozalash",
+    "Очистить",
+    "Clear"
+  ],
+  "errorPlaceholder": [
+    "Traceback yoki xato xabarini shu yerga joylang...",
+    "Вставьте traceback или сообщение об ошибке…",
+    "Paste a traceback or error message here…"
+  ],
+  "sourceBox": [
+    "Python kodini qo‘shish (ixtiyoriy)",
+    "Добавить код Python (необязательно)",
+    "Add Python code (optional)"
+  ],
+  "source": [
+    "Asl Python kodi",
+    "Исходный код Python",
+    "Original Python code"
+  ],
+  "sourcePlaceholder": [
+    "Xato bergan kodni shu yerga joylang",
+    "Вставьте код, вызвавший ошибку",
+    "Paste the code that caused the error"
+  ],
+  "analyze": [
+    "Tahlil qilish",
+    "Разобрать ошибку",
+    "Analyze"
+  ],
+  "examples": [
+    "Misolda sinab ko‘ring",
+    "Попробуйте на примере",
+    "Try an example"
+  ],
+  "cause": [
+    "Xato sababi",
+    "Причина ошибки",
+    "Cause"
+  ],
+  "hint": [
+    "Ishorani ko‘rish",
+    "Показать подсказку",
+    "Show hint"
+  ],
+  "fix": [
+    "Tuzatishni ko‘rish",
+    "Показать исправление",
+    "Show fix"
+  ],
+  "copy": [
+    "Nusxalash",
+    "Копировать",
+    "Copy"
+  ],
+  "compare": [
+    "Kod taqqoslash",
+    "Сравнение кода",
+    "Code comparison"
+  ],
+  "diff": [
+    "Asl va tuzatilgan qatorlar",
+    "Исходные и исправленные строки",
+    "Original and corrected lines"
+  ],
+  "guide1": [
+    "Python terminalidagi xatoni ko‘chiring. Parol va kalitlarni olib tashlang. “Tahlil qilish”ni bossangiz, matn Gemini’ga yuboriladi.",
+    "Скопируйте ошибку из терминала Python и удалите пароли и ключи. При запуске анализа текст отправится в Gemini.",
+    "Copy the error from your Python terminal and remove passwords and keys. Running the analysis sends the text to Gemini."
+  ],
+  "guide2": [
+    "Avval sababini o‘qing. Mustaqil yechish uchun ishorani oching. Kerak bo‘lsa, tuzatishni ko‘rib, kodingizga mosligini tekshiring.",
+    "Прочитайте причину. Чтобы решить задачу самостоятельно, откройте подсказку. При необходимости проверьте, подходит ли исправление вашему коду.",
+    "Read the cause first. Open the hint to try solving it yourself. When needed, check whether the suggested fix fits your code."
+  ],
+  "done": [
+    "Tushundim",
+    "Понятно",
+    "Got it"
+  ],
+  "tooLong": [
+    "Matn juda uzun. 5000 belgigacha qisqartiring.",
+    "Сократите текст до 5000 символов.",
+    "Shorten the text to 5,000 characters."
+  ],
+  "pasteHelp": [
+    "Matn maydoniga Ctrl + V yoki telefon menyusi orqali joylang.",
+    "Вставьте текст сочетанием Ctrl + V или через меню телефона.",
+    "Paste with Ctrl + V or use your phone’s paste menu."
+  ],
+  "diffLegend": [
+    "− Asl qator    + Tuzatilgan qator",
+    "− Исходная строка    + Исправленная строка",
+    "− Original line    + Corrected line"
+  ],
+  "same": [
+    "Kodda o‘zgarish yo‘q.",
+    "Код не изменился.",
+    "The code is unchanged."
+  ],
+  "noDiff": [
+    "Taqqoslash uchun tuzatilgan kod kelmadi.",
+    "Исправленный код для сравнения отсутствует.",
+    "No corrected code was returned for comparison."
+  ],
+  "copied": [
+    "Nusxalandi ✓",
+    "Скопировано ✓",
+    "Copied ✓"
+  ],
+  "selectCopy": [
+    "Matn belgilandi. Nusxalashni tanlang.",
+    "Текст выделен. Выберите «Копировать».",
+    "Text selected. Choose Copy."
+  ],
+  "tooShort": [
+    "Kamida 5 ta belgi kiriting.",
+    "Введите минимум 5 символов.",
+    "Enter at least 5 characters."
+  ],
+  "busy": [
+    "Tahlil qilinmoqda…",
+    "Анализируем…",
+    "Analyzing…"
+  ],
+  "failed": [
+    "Tahlilni olib bo‘lmadi. Qayta urinib ko‘ring.",
+    "Не удалось выполнить анализ. Попробуйте ещё раз.",
+    "Analysis failed. Please try again."
+  ],
+  "copyCode": [
+    "Kodni nusxalash",
+    "Копировать код",
+    "Copy code"
+  ],
+  "timeout": [
+    "Serverdan javob kelmadi. Qayta urinib ko‘ring.",
+    "Сервер не ответил. Попробуйте ещё раз.",
+    "The server did not respond. Please try again."
+  ]
+}
+const languages = ['uz', 'ru', 'en']
+let language = 'uz'
+try {
+  const saved = localStorage.getItem('bugly-language')
+  if (languages.includes(saved)) language = saved
+} catch {}
+
+function t(key) {
+  return translations[key][languages.indexOf(language)]
+}
+
+function translatePage() {
+  document.documentElement.lang = language
+  document.title = t('title')
+  $('#language').style.setProperty('--active', languages.indexOf(language))
+  document.querySelectorAll('#language button').forEach(button => {
+    button.setAttribute('aria-pressed', button.value === language)
+  })
+  document.querySelectorAll('[data-translate]').forEach(node => {
+    node.textContent = t(node.dataset.translate)
+  })
+  for (const attribute of ['placeholder', 'aria-label']) {
+    document.querySelectorAll('[data-translate-' + attribute + ']').forEach(node => {
+      node.setAttribute(attribute, t(node.getAttribute('data-translate-' + attribute)))
+    })
+  }
+}
+
+const form = $('form')
+const input = $('#error')
+const notice = $('#notice')
+const submit = $('button[type=submit]')
+const article = $('article')
+let solution = ''
+let activeRequest
+$('#guide').onclick = () => $('dialog').showModal()
+$('dialog button').onclick = () => $('dialog').close()
+try {
+  document.documentElement.classList.toggle('light', localStorage.getItem('bugly-theme') === 'light')
+} catch {}
+$('#theme').onclick = () => {
+  const light = document.documentElement.classList.toggle('light')
+  try { localStorage.setItem('bugly-theme', light ? 'light' : 'dark') } catch {}
+}
+
+const startPractice = $('#startPractice')
+const grade = $('#grade')
+const answer = $('#answer')
+const exercise = $('#exercise')
+const evaluation = $('#evaluation')
+const practiceStatus = $('#practiceStatus')
+let practiceId
+let practiceRequest
+
+function setPracticeBusy(busy) {
+  startPractice.disabled = grade.disabled = answer.readOnly = busy
+  practiceStatus.classList.toggle('busy', busy)
+}
+
+function resetPractice() {
+  practiceRequest?.abort()
+  practiceRequest = null
+  practiceId = null
+  setPracticeBusy(false)
+  startPractice.textContent = t('start')
+  exercise.hidden = evaluation.hidden = true
+  answer.value = practiceStatus.textContent = ''
+}
+
+async function sendPractice(grading) {
+  if (practiceRequest) return
+  if (grading && answer.value.trim().length < 3) {
+    practiceStatus.textContent = t('shortAnswer')
+    answer.focus()
+    return
+  }
+  const url = grading ? "{% url 'practice-answer' %}" : "{% url 'practice' %}"
+  const payload = grading
+    ? {practice_id:practiceId, answer:answer.value.trim()}
+    : {error_message:input.value.trim(), language}
+  const controller = new AbortController()
+  practiceRequest = controller
+  const timer = setTimeout(() => controller.abort(), 60000)
+  setPracticeBusy(true)
+  if (grading) evaluation.hidden = true
+  practiceStatus.textContent = t(grading ? 'grading' : 'creating')
+  try {
+    const requestOptions = {
+      method:'POST',
+      headers:{'Content-Type':'application/json','X-CSRFToken':form.elements.csrfmiddlewaretoken.value},
+      body:JSON.stringify(payload),
+      signal:controller.signal
+    }
+    let response = await fetch(url, requestOptions)
+    if (practiceRequest !== controller) return
+    if (response.status === 503) {
+      const problem = await response.clone().json().catch(() => null)
+      if (practiceRequest !== controller) return
+      if (problem?.provider_status === 503) {
+        practiceStatus.textContent = t('retrying')
+        await new Promise(resolve => setTimeout(resolve, 1800))
+        if (practiceRequest !== controller) return
+        response = await fetch(url, requestOptions)
+        if (practiceRequest !== controller) return
+      }
+    }
+    if (response.status === 404) {
+      practiceStatus.textContent = t('expired')
+      return
+    }
+    if (!response.ok) {
+      const problem = await response.json().catch(() => null)
+      if (practiceRequest !== controller) return
+      const errors = {400:'invalidPractice', 429:'quota', 503:'overloaded'}
+      const code = problem?.provider_status ?? response.status
+      practiceStatus.textContent = t(errors[code] || 'practiceError')
+      return
+    }
+    const data = await response.json()
+    if (practiceRequest !== controller) return
+    if (grading) {
+      if (!['correct','partial','incorrect'].includes(data.verdict) || !data.feedback) throw new Error('Invalid feedback')
+      evaluation.className = data.verdict
+      $('#verdict').textContent = t(data.verdict)
+      showText($('#feedback'), data.feedback)
+      evaluation.hidden = false
+      evaluation.scrollIntoView({block:'nearest'})
+    } else {
+      if (!data.id || !data.question || !data.code) throw new Error('Invalid exercise')
+      practiceId = data.id
+      $('#question').textContent = data.question
+      $('#exerciseCode').textContent = data.code
+      startPractice.textContent = t('again')
+      answer.value = ''
+      evaluation.hidden = true
+      exercise.hidden = false
+      $('#practice').scrollIntoView({block:'start'})
+    }
+    practiceStatus.textContent = ''
+  } catch {
+    if (practiceRequest === controller) practiceStatus.textContent = t(controller.signal.aborted || !navigator.onLine ? 'timeout' : 'practiceError')
+  } finally {
+    clearTimeout(timer)
+    if (practiceRequest === controller) {
+      practiceRequest = null
+      setPracticeBusy(false)
+    }
+  }
+}
+startPractice.onclick = () => sendPractice(false)
+grade.onclick = () => sendPractice(true)
+answer.oninput = () => {
+  evaluation.hidden = true
+  practiceStatus.textContent = ''
+}
+
+function updateInput() {
+  activeRequest?.abort()
+  resetPractice()
+  article.hidden = true
+  notice.textContent = ''
+  $('#clear').hidden = !input.value
+  $('#paste').hidden = !!input.value
+  $('.count').textContent = input.value.length + ' / 5000'
+  const count = input.value.split('\n').length
+  $('#lines').textContent = Array.from({length:count}, (_,i) => i+1).join('\n')
+  $('#lines').scrollTop = input.scrollTop
+}
+input.oninput = updateInput
+input.onscroll = () => $('#lines').scrollTop = input.scrollTop
+function setInput(value) {
+  input.value = value
+  updateInput()
+  input.focus()
+}
+$('#clear').onclick = () => setInput('')
+$('#paste').onclick = async () => {
+  try {
+    const value = await navigator.clipboard.readText()
+    if (value.length > 5000) {
+      notice.textContent = t('tooLong')
+      return
+    }
+    setInput(value)
+  } catch {
+    input.focus()
+    notice.textContent = t('pasteHelp')
+  }
+}
+const examples = {
+  KeyError: ['print(user["email"])', "'email'"],
+  TypeError: ['print("Yosh: " + 18)', 'can only concatenate str (not "int") to str'],
+  IndexError: ['print([1, 2][3])', 'list index out of range']
+}
+for (const [name,[line,reason]] of Object.entries(examples)) {
+  const button = document.createElement('button')
+  button.textContent = name
+  button.onclick = () => setInput('Traceback (most recent call last):\n  File "main.py", line 5, in <module>\n    '+line+'\n'+name+': '+reason)
+  $('.chips').append(button)
+}
+$('#source').oninput = updateInput
+function renderComparison(original, corrected) {
+  const container = $('#comparison')
+  container.hidden = !original.trim()
+  const diff = $('#diff')
+  diff.replaceChildren()
+  const changed = typeof corrected === 'string' && corrected.trim() && corrected !== original
+  diff.hidden = !changed
+  $('#diffState').textContent = changed ? t('diffLegend') :
+    corrected === original ? t('same') : t('noDiff')
+  if (container.hidden || !changed) return
+  const before = original.split('\n')
+  const after = corrected.replace(/\r\n/g, '\n').split('\n')
+  const rows = document.createDocumentFragment()
+  function appendLine(kind, line) {
+    const row = document.createElement('span')
+    row.className = kind
+    row.textContent = ({del:'− ', add:'+ ', same:'  '})[kind] + line
+    rows.append(row)
+  }
+  let i = 0, j = 0, endA = before.length, endB = after.length
+  while (i < endA && j < endB && before[i] === after[j]) {
+    appendLine('same', before[i++])
+    j++
+  }
+  while (endA > i && endB > j && before[endA-1] === after[endB-1]) {
+    endA--
+    endB--
+  }
+  const width = endB - j + 1
+  const cells = (endA - i + 1) * width
+  if (cells <= 2000000) {
+    const lengths = new Uint32Array(cells)
+    const offset = (a,b) => (a-iStart)*width + b-jStart
+    const iStart = i, jStart = j
+    for (let a=endA-1; a>=i; a--) {
+      for (let b=endB-1; b>=j; b--) {
+        const k = offset(a,b)
+        lengths[k] = before[a] === after[b] ? 1 + lengths[k+width+1] : Math.max(lengths[k+width],lengths[k+1])
+      }
+    }
+    while (i < endA && j < endB) {
+      const k = offset(i,j)
+      if (before[i] === after[j]) {
+        appendLine('same',before[i++])
+        j++
+      } else if (lengths[k+width] >= lengths[k+1]) {
+        appendLine('del',before[i++])
+      } else {
+        appendLine('add',after[j++])
+      }
+    }
+  }
+  while (i < endA) appendLine('del',before[i++])
+  while (j < endB) appendLine('add',after[j++])
+  while (i < before.length) appendLine('same',before[i++])
+  diff.append(rows)
+}
+function showText(element, text) {
+  element.replaceChildren()
+  for (const part of text.split(/(```[\s\S]*?```)/)) {
+    if (!part.trim()) continue
+    const code = part.startsWith('```')
+    const node = document.createElement(code ? 'pre' : 'span')
+    node.textContent = code ? part.slice(3,-3).replace(/^python\s*\n/i,'').trimEnd() : part.replace(/\*\*(.*?)\*\*/g,'$1')
+    element.append(node)
+  }
+}
+$('#copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(solution)
+    $('#copy').textContent = t('copied')
+  } catch {
+    window.getSelection().selectAllChildren($('#fix'))
+    $('#copy').textContent = t('selectCopy')
+  }
+}
+input.onkeydown = event => {
+  if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') form.requestSubmit()
+}
+form.onsubmit = async event => {
+  event.preventDefault()
+  if (submit.disabled) return
+  const source = $('#source').value
+  const payload = {error_message:input.value.trim(), language}
+  if (source.trim()) payload.source_code = source
+  const message = input.value.trim()
+  if (message.length < 5) {
+    notice.textContent = t('tooShort')
+    return
+  }
+  resetPractice()
+  article.hidden = true
+  notice.textContent = ''
+  submit.disabled = true
+  submit.querySelector('span').textContent = t('busy')
+  const controller = new AbortController()
+  activeRequest = controller
+  const timeout = setTimeout(() => controller.abort('timeout'), 60000)
+  try {
+    const response = await fetch(form.action, {
+      method:'POST',
+      headers:{'Content-Type':'application/json', 'X-CSRFToken':form.elements.csrfmiddlewaretoken.value},
+      body:JSON.stringify(payload),
+      signal:controller.signal
+    })
+    const data = await response.json().catch(() => null)
+    if (controller.signal.aborted) return
+    if (!response.ok || ![data?.cause,data?.hint,data?.fix].every(value => typeof value === 'string' && value.trim())) {
+      notice.textContent = t('failed')
+      return
+    }
+    for (const field of ['cause','hint','fix']) showText($('#'+field), data[field])
+    renderComparison(source, data.corrected_code)
+    solution = $('#fix pre')?.textContent || $('#fix').textContent
+    $('#copy').textContent = $('#fix pre') ? t('copyCode') : t('copy')
+    article.querySelectorAll('details').forEach(item => item.open = false)
+    article.hidden = false
+    article.focus({preventScroll:true})
+    article.scrollIntoView({block:'nearest'})
+  } catch {
+    if (!controller.signal.aborted || controller.signal.reason === 'timeout')
+      notice.textContent = t('timeout')
+  } finally {
+    clearTimeout(timeout)
+    activeRequest = null
+    submit.disabled = false
+    submit.querySelector('span').textContent = t('analyze')
+  }
+}
+$('#language').onclick = event => {
+  if (!event.target.value || event.target.value === language) return
+  language = event.target.value
+  try { localStorage.setItem('bugly-language', language) } catch {}
+  translatePage()
+  updateInput()
+}
+translatePage()
+updateInput()
+</script>
+</body>
+</html>
