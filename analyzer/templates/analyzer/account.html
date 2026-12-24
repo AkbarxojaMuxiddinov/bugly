@@ -1,0 +1,322 @@
+<dialog id="accountPanel" aria-labelledby="accountTitle">
+  <div class="accountHead">
+    <div class="accountEmblem" aria-hidden="true"></div>
+    <button id="dismissAccount" data-translate-aria-label="dismissAccount">×</button>
+  </div>
+  {% if user.is_authenticated %}
+  <div class="accountHead">
+    <strong id="accountName">{{ user.username }}</strong>
+    <button id="logout" data-translate="logout"></button>
+  </div>
+  <h2 id="accountTitle" data-translate="historyTitle"></h2>
+  <div class="accountTabs">
+    <button value="analyses" aria-pressed="true" data-translate="analyses"></button>
+    <button value="practices" aria-pressed="false" data-translate="practices"></button>
+  </div>
+  <div id="records"></div>
+  {% else %}
+  <h2 id="accountTitle"></h2>
+  <p data-translate="saveHistory"></p>
+  <form id="credentials" method="post">
+    <label><span data-translate="username"></span>
+      <input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="150">
+    </label>
+    <label id="emailRow" hidden><span data-translate="email"></span>
+      <input name="email" type="email" autocomplete="email" maxlength="254" required disabled>
+    </label>
+    <label><span data-translate="password"></span>
+      <input id="accountPassword" name="password" type="password" autocomplete="current-password" required>
+    </label>
+    <label id="confirmRow" hidden><span data-translate="confirmPassword"></span>
+      <input name="password2" type="password" autocomplete="new-password" disabled required>
+    </label>
+    <button class="primary" id="accountSubmit" type="submit"></button>
+  </form>
+  <button id="forgotPassword" data-translate="forgotPassword"></button>
+  <button id="switchAuth"></button>
+  {% endif %}
+  <p id="accountStatus" role="status"></p>
+</dialog>
+<dialog id="recoveryPanel" aria-labelledby="recoveryTitle">
+  <div class="accountHead">
+    <h2 id="recoveryTitle"></h2>
+    <button id="closeRecovery" data-translate-aria-label="dismissAccount">×</button>
+  </div>
+  <form id="recoveryForm" method="post">
+    <label id="recoveryEmailRow"><span data-translate="email"></span>
+      <input name="email" type="email" autocomplete="email" maxlength="254" required>
+    </label>
+    <fieldset id="resetPasswords" hidden disabled>
+      <label><span data-translate="newPassword"></span>
+        <input name="new_password1" type="password" autocomplete="new-password" required>
+      </label>
+      <label><span data-translate="confirmPassword"></span>
+        <input name="new_password2" type="password" autocomplete="new-password" required>
+      </label>
+    </fieldset>
+    <button id="recoverySubmit" class="primary" type="submit"></button>
+  </form>
+  <p id="recoveryStatus" role="status"></p>
+  <button id="returnToLogin" data-translate="signIn">Kirish</button>
+</dialog>
+<script>
+Object.assign(translations, {
+  email:['Email','Электронная почта','Email'],
+  forgotPassword:['Parolni unutdingizmi?','Забыли пароль?','Forgot password?'],
+  newPassword:['Yangi parol','Новый пароль','New password'],
+  sendReset:['Havola yuborish','Отправить ссылку','Send reset link'],
+  savePassword:['Parolni yangilash','Обновить пароль','Update password'],
+  resetSent:['Agar email akkauntga bog‘langan bo‘lsa, tiklash havolasi yuboriladi.','Если почта привязана к аккаунту, на неё придёт ссылка.','If the address belongs to an account, a reset link will be sent.'],
+  resetDone:['Parol yangilandi. Yangi parol bilan kiring.','Пароль обновлён. Войдите с новым паролем.','Password updated. Sign in with your new password.'],
+  invalidLink:['Bu havola yaroqsiz yoki muddati tugagan. Yangi havola so‘rang.','Ссылка недействительна или просрочена. Запросите новую.','This link is invalid or expired. Request a new one.'],
+  badEmail:['Email manzilini tekshiring.','Проверьте адрес почты.','Check the email address.'],
+  takenEmail:['Bu email allaqachon ishlatilgan.','Этот адрес уже используется.','This email is already in use.'],
+  signUp:['Ro‘yxatdan o‘tish','Регистрация','Sign up'],
+  switchLogin:['Akkauntingiz bormi? Kirish','Уже есть аккаунт? Войти','Already registered? Sign in'],
+  switchRegister:['Yangi akkaunt yaratish','Создать аккаунт','Create an account'],
+  saveHistory:['Tahlil va mashqlaringiz shaxsiy tarixda saqlanadi.','Разборы и упражнения сохраняются в вашей истории.','Save your analyses and exercises in your personal history.'],
+  username:['Foydalanuvchi nomi','Имя пользователя','Username'],
+  password:['Parol','Пароль','Password'],
+  confirmPassword:['Parolni takrorlang','Повторите пароль','Confirm password'],
+  analyses:['Tahlillar','Разборы','Analyses'],
+  practices:['Mashqlar','Упражнения','Exercises'],
+  logout:['Chiqish','Выйти','Sign out'],
+  dismissAccount:['Yopish','Закрыть','Close'],
+  emptyAnalyses:['Birinchi tahlilingiz shu yerda ko‘rinadi.','Здесь появится ваш первый разбор.','Your first analysis will appear here.'],
+  emptyPractices:['Birinchi mashqingiz shu yerda ko‘rinadi.','Здесь появится ваше первое упражнение.','Your first exercise will appear here.'],
+  pendingHistory:['Yuklanmoqda…','Загрузка…','Loading…'],
+  badLogin:['Ism yoki parol xato.','Неверное имя или пароль.','Incorrect username or password.'],
+  takenName:['Bu nom band. Boshqa nom tanlang.','Имя уже занято. Выберите другое.','This username is taken. Try another.'],
+  badName:['Nomda harf, raqam va @ . + - _ ishlating.','Допустимы буквы, цифры и @ . + - _.','Use letters, numbers and @ . + - _ only.'],
+  mismatch:['Parollar mos kelmadi.','Пароли не совпадают.','Passwords do not match.'],
+  weakPassword:['Kamida 8 belgili, ismingizga o‘xshamaydigan, harf va raqamli parol tanlang.','Выберите пароль от 8 символов с буквами и цифрами, не похожий на имя.','Try at least 8 characters with letters and numbers, different from your username.'],
+  refreshAccount:['Sahifani yangilab qayta urining.','Обновите страницу и повторите попытку.','Refresh the page and try again.'],
+  noGrade:['Hali baholanmagan','Без оценки','Not graded yet'],
+  answerFix:['Yechim','Решение','Solution'],
+  answerHint:['Ishora','Подсказка','Hint']
+})
+translatePage()
+
+const panel = $('#accountPanel')
+const accountStatus = $('#accountStatus')
+const emblem = $('.bug-mark').cloneNode(true)
+emblem.querySelector('defs')?.remove()
+$('.accountEmblem').append(emblem)
+$('#dismissAccount').onclick = () => panel.close()
+
+class AccountError extends Error {}
+
+async function accountRequest(url, body) {
+  const options = {cache:'no-store'}
+  if (body) {
+    options.method = 'POST'
+    options.headers = {'Content-Type':'application/json', 'X-CSRFToken':form.elements.csrfmiddlewaretoken.value}
+    options.body = JSON.stringify(body)
+  }
+  const response = await fetch(url, options)
+  if ([401,403,409].includes(response.status)) throw new AccountError(t('refreshAccount'))
+  const data = await response.json()
+  if (response.ok) return data
+  if (response.status !== 400) throw new AccountError(t('failed'))
+  if (data.code === 'invalid_link') throw new AccountError(t('invalidLink'))
+  if (!data.errors) throw new AccountError(t('badLogin'))
+  const errors = data.errors
+  if (errors.email) throw new AccountError(t(errors.email[0].code === 'unique' ? 'takenEmail' : 'badEmail'))
+  if (errors.username) throw new AccountError(t(errors.username[0].code === 'unique' ? 'takenName' : 'badName'))
+  if ((errors.password2 || errors.new_password2)?.some(item => item.code === 'password_mismatch')) throw new AccountError(t('mismatch'))
+  throw new AccountError(t('weakPassword'))
+}
+
+async function changeSession(url, body) {
+  accountStatus.textContent = ''
+  const buttons = panel.querySelectorAll('button')
+  buttons.forEach(button => button.disabled = true)
+  panel.oncancel = event => event.preventDefault()
+  try {
+    await accountRequest(url, body)
+    location.reload()
+  } catch (error) {
+    accountStatus.textContent = error instanceof AccountError ? error.message : t('failed')
+    buttons.forEach(button => button.disabled = false)
+    panel.oncancel = null
+  }
+}
+
+{% if user.is_authenticated %}
+const records = $('#records')
+let personalHistory
+let category = 'analyses'
+
+function recordText(parent, tag, value) {
+  const node = document.createElement(tag)
+  node.textContent = value
+  parent.append(node)
+  return node
+}
+
+function drawHistory() {
+  records.replaceChildren()
+  for (const tab of panel.querySelectorAll('.accountTabs button')) {
+    tab.setAttribute('aria-pressed', tab.value === category)
+  }
+  if (!personalHistory) return
+  const analysis = category === 'analyses'
+  const items = personalHistory[category]
+  if (!items.length) recordText(records,'p',t(analysis ? 'emptyAnalyses' : 'emptyPractices'))
+  for (const item of items) {
+    const row = document.createElement('details')
+    const title = analysis ? item.error_message.trim().split('\n').pop() : item.question
+    const summary = recordText(row,'summary',title.length > 90 ? title.slice(0,90)+'…' : title)
+    const date = new Date(item.created_at)
+    recordText(summary,'small',date.toLocaleString(language,{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}))
+    const result = item.result
+    if (analysis) {
+      if (item.error_message !== summary.firstChild.textContent) recordText(row,'pre',item.error_message)
+      for (const [key,label] of [['cause','cause'],['hint','answerHint'],['fix','answerFix']]) {
+        if (!result[key]) continue
+        recordText(row,'strong',t(label))
+        showText(recordText(row,'div',''),result[key])
+      }
+      if (result.corrected_code) recordText(row,'pre',result.corrected_code)
+      renderSources(result.sources,row)
+    } else {
+      if (title.length > 90) recordText(row,'p',title)
+      recordText(row,'pre',item.code)
+      recordText(row,'strong',t(result?.verdict || 'noGrade'))
+      if (result?.feedback) recordText(row,'p',result.feedback)
+    }
+    records.append(row)
+  }
+}
+
+for (const tab of panel.querySelectorAll('.accountTabs button')) {
+  tab.onclick = () => {
+    category = tab.value
+    drawHistory()
+  }
+}
+$('#logout').onclick = () => changeSession("{% url 'account-logout' %}",{})
+let historyVersion = 0
+panel.onclose = () => {
+  historyVersion++
+  personalHistory = null
+  records.replaceChildren()
+}
+$('#accountOpen').onclick = async () => {
+  const version = ++historyVersion
+  panel.showModal()
+  accountStatus.textContent = ''
+  recordText(records,'p',t('pendingHistory'))
+  try {
+    const data = await accountRequest("{% url 'account-history' %}")
+    if (version !== historyVersion) return
+    personalHistory = data
+    drawHistory()
+  } catch {
+    if (version === historyVersion) records.textContent = t('refreshAccount')
+  }
+}
+{% else %}
+const credentials = $('#credentials')
+let registering = false
+function setAuthMode(value) {
+  registering = value
+  accountStatus.textContent = ''
+  $('#emailRow').hidden = !value
+  credentials.elements.email.disabled = !value
+  $('#forgotPassword').hidden = value
+  $('#confirmRow').hidden = !value
+  credentials.elements.password2.disabled = !value
+  credentials.elements.password2.value = ''
+  $('#accountPassword').autocomplete = value ? 'new-password' : 'current-password'
+  $('#accountTitle').textContent = $('#accountSubmit').textContent = t(value ? 'signUp' : 'signIn')
+  $('#switchAuth').textContent = t(value ? 'switchLogin' : 'switchRegister')
+}
+$('#accountOpen').onclick = () => {
+  setAuthMode(false)
+  panel.showModal()
+  credentials.elements.username.focus()
+}
+panel.onclose = () => credentials.reset()
+$('#switchAuth').onclick = () => setAuthMode(!registering)
+credentials.onsubmit = event => {
+  event.preventDefault()
+  const fields = credentials.elements
+  const username = fields.username.value.trim()
+  const password = fields.password.value
+  if (registering) {
+    const password2 = fields.password2.value
+    if (password !== password2) {
+      accountStatus.textContent = t('mismatch')
+      return
+    }
+    changeSession("{% url 'account-register' %}",{username,email:fields.email.value.trim(),password1:password,password2})
+  } else {
+    changeSession("{% url 'account-login' %}",{username,password})
+  }
+}
+{% endif %}
+const recovery = $('#recoveryPanel')
+const recoveryForm = $('#recoveryForm')
+const recoveryStatus = $('#recoveryStatus')
+const recoverySubmit = $('#recoverySubmit')
+let resetLink = null
+
+function openRecovery(link = null) {
+  resetLink = link
+  recoveryForm.reset()
+  recoveryForm.hidden = false
+  recoveryStatus.textContent = ''
+  $('#recoveryEmailRow').hidden = Boolean(link)
+  recoveryForm.elements.email.disabled = Boolean(link)
+  $('#resetPasswords').hidden = !link
+  $('#resetPasswords').disabled = !link
+  $('#recoveryTitle').textContent = t(link ? 'newPassword' : 'forgotPassword')
+  recoverySubmit.textContent = t(link ? 'savePassword' : 'sendReset')
+  recovery.showModal()
+}
+
+$('#closeRecovery').onclick = () => recovery.close()
+$('#returnToLogin').onclick = () => {
+  recovery.close()
+  if ($('#credentials')) $('#accountOpen').click()
+  else location.reload()
+}
+if ($('#forgotPassword')) {
+  $('#forgotPassword').onclick = () => {
+    panel.close()
+    openRecovery()
+  }
+}
+recoveryForm.onsubmit = async event => {
+  event.preventDefault()
+  const fields = recoveryForm.elements
+  const link = resetLink
+  const body = link ? {...link,new_password1:fields.new_password1.value,new_password2:fields.new_password2.value} : {email:fields.email.value.trim()}
+  recoverySubmit.disabled = true
+  recoveryStatus.textContent = ''
+  try {
+    await accountRequest(link ? "{% url 'account-reset-confirm' %}" : "{% url 'account-reset-request' %}",body)
+    recoveryForm.reset()
+    recoveryForm.hidden = true
+    recoveryStatus.textContent = t(link ? 'resetDone' : 'resetSent')
+  } catch (error) {
+    recoveryStatus.textContent = error instanceof AccountError ? error.message : t('failed')
+  } finally {
+    recoverySubmit.disabled = false
+  }
+}
+function openResetLink() {
+  const fragment = new URLSearchParams(location.hash.slice(1))
+  if (!fragment.has('reset_uid') || !fragment.has('reset_token')) return
+  history.replaceState(history.state,'',location.pathname + location.search)
+  if (panel.open) panel.close()
+  openRecovery({uid:fragment.get('reset_uid'),token:fragment.get('reset_token')})
+}
+window.addEventListener('hashchange',openResetLink)
+openResetLink()
+
+window.addEventListener('pageshow', event => {
+  if (event.persisted) location.reload()
+})
+</script>

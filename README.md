@@ -12,7 +12,9 @@ Bugly helps learners understand tracebacks, inspect a suggested correction and p
 - Optional source code with a line-by-line comparison of the proposed correction
 - Python reference links for matching errors
 - AI-generated exercises with correct, partial and incorrect verdicts
-- Anonymous browser sessions with reference answers stored on the server
+- Account registration with email, session login and private analysis and exercise history
+- Password reset by email with one-use links that expire after one hour
+- Guest practice sessions with reference answers stored on the server
 - Responsive interface, light and dark themes, clipboard support and reduced-motion support
 
 ## Stack
@@ -50,7 +52,7 @@ Fill in your Gemini key, model and a Django secret key in .env. For local use, s
 | POST /api/practice/ | error_message, optional language | id, question, code |
 | POST /api/practice/answer/ | practice_id, answer | verdict, feedback |
 
-Exercise requests use the same browser session cookie. Another session receives 404 when trying to answer the exercise.
+Signed-in users access their own history across sessions. Guest exercises belong to the browser session. Other users cannot access an exercise by guessing its ID.
 
 ## AI and limitations
 
@@ -61,3 +63,16 @@ I wrote the backend while learning Django and used AI coding assistance for expl
 ## Deployment
 
 The repository includes a Vercel Python entry point. Configure the environment variables from .env.example, use a persistent PostgreSQL database and apply migrations before opening the site.
+
+## Accounts and email
+
+Account endpoints are under /api/accounts/. Registration accepts username, email, password1 and password2. Login accepts username and password. POST requests require a CSRF token from GET /api/accounts/csrf/ and the same session cookies.
+
+- POST register/, login/ and logout/
+- GET me/ and history/
+- POST password/reset/ accepts email
+- POST password/reset/confirm/ accepts uid, token, new_password1 and new_password2
+
+Configure EMAIL_HOST, EMAIL_PORT, EMAIL_HOST_USER, EMAIL_HOST_PASSWORD, EMAIL_USE_TLS and DEFAULT_FROM_EMAIL for SMTP. PUBLIC_BASE_URL must point to the public site. Gmail requires an app password. Secret values belong in environment variables.
+
+Earlier accounts without a recovery email cannot use email reset.

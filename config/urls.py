@@ -1,10 +1,11 @@
 from django.contrib import admin
-from django.urls import path
+from django.urls import include, path
 from django.views.generic import TemplateView
 
 from analyzer.views import DebugView,PracticeView,PracticeAnswerView
 
 urlpatterns = [
+    path("api/accounts/", include("accounts.urls")),
     path('', TemplateView.as_view(template_name='analyzer/index.html'), name='home'),
     path('admin/', admin.site.urls),
     path("api/debug/", DebugView.as_view(), name="debug"),

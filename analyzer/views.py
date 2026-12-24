@@ -1,4 +1,3 @@
-
 from django.shortcuts import get_object_or_404
 from google.genai.errors import APIError
 from rest_framework.response import Response
@@ -7,7 +6,7 @@ from rest_framework import status
 
 from .serializers import DebugRequestSerializer,PractiseRequestSerializer,PracticeAnswerSerializer
 from .services import analyze_error, generate_practice,evaluate_practice
-from .models import Practise
+from .models import AnalysisRecord, Practise
 
 class DebugView(APIView):
     def post(self, request):
@@ -27,6 +26,9 @@ class DebugView(APIView):
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
             )
 
+        if request.user.is_authenticated:
+            AnalysisRecord.objects.create(user=request.user, error_message=error_message, result=analysis)
+
         return Response(analysis)
 
 
@@ -38,7 +40,8 @@ class PracticeView(APIView):
         error_message = serializer.validated_data['error_message']
         language = serializer.validated_data['language']
 
-        if not request.session.session_key:
+        user = request.user if request.user.is_authenticated else None
+        if user is None and not request.session.session_key:
             request.session.create()
 
 
@@ -52,7 +55,8 @@ class PracticeView(APIView):
             )
 
         practice = Practise.objects.create(
-            session_key=request.session.session_key,
+            user=user,
+            session_key="" if user else request.session.session_key,
             question=exercise["question"],
             code=exercise["code"],
             expected_answer=exercise["expected_answer"],
@@ -77,11 +81,12 @@ class PracticeAnswerView(APIView):
         serializer = PracticeAnswerSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
-        practice = get_object_or_404(
-            Practise,
-            pk=serializer.validated_data["practice_id"],
-            session_key=request.session.session_key,
-        )
+        if request.user.is_authenticated:
+            practices = Practise.objects.filter(user=request.user)
+        else:
+            practices = Practise.objects.filter(user__isnull=True, session_key=request.session.session_key)
+
+        practice = get_object_or_404(practices, pk=serializer.validated_data["practice_id"])
 
         try:
             result = evaluate_practice(
@@ -93,5 +98,9 @@ class PracticeAnswerView(APIView):
                 {"provider_status": exc.code, "detail": "Javobni tekshirish amalga oshmadi. Qayta urinib ko‘ring."},
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
             )
+
+        if practice.user_id is not None:
+            practice.result = result
+            practice.save(update_fields=["result"])
 
         return Response(result)

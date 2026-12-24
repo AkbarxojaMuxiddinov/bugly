@@ -37,6 +37,7 @@ INSTALLED_APPS = [
 
     'rest_framework',
     'analyzer',
+    'accounts',
 ]
 
 MIDDLEWARE = [
@@ -120,14 +121,25 @@ STATIC_URL = 'static/'
        
                                                                                
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
-
-
-
 if os.environ.get('DATABASE_URL'):
     DATABASES['default'] = dj_database_url.config(conn_max_age=0, ssl_require=True)
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+PUBLIC_BASE_URL = os.environ.get("PUBLIC_BASE_URL", "https://bugly-eight.vercel.app" if os.environ.get("VERCEL") else "")
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", os.environ.get("EMAIL_HOST_USER", "Bugly <noreply@localhost>"))
+PASSWORD_RESET_TIMEOUT = 3600
+
+EMAIL_BACKEND = (
+    "django.core.mail.backends.console.EmailBackend"
+    if DEBUG and not os.environ.get("EMAIL_HOST")
+    else "django.core.mail.backends.smtp.EmailBackend"
+)
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "localhost")
+EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "true").lower() == "true"
+EMAIL_USE_SSL = os.environ.get("EMAIL_USE_SSL", "false").lower() == "true"
+EMAIL_TIMEOUT = 8
+
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

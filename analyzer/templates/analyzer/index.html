@@ -119,12 +119,12 @@ dialog button {margin:20px 0 0 auto}
 #source:focus {outline-color:var(--accent)}
 #sources {margin-top:20px}
 #sources h3 {margin:0 0 9px;font-size:14px;color:var(--muted);font-weight:500}
-#sourceLinks {display:grid;gap:8px}
-#sourceLinks a {display:flex;align-items:center;gap:12px;padding:11px 14px;border:1px solid var(--edge);border-radius:14px;color:var(--text);background:var(--inside);text-decoration:none;overflow-wrap:anywhere}
-#sourceLinks a:hover,#sourceLinks a:focus-visible {border-color:var(--accent);background:var(--soft)}
-#sourceLinks a::after {content:"↗";margin-left:auto;color:var(--accent);font-size:20px}
-#sourceLinks small {display:block;color:var(--muted);font-size:12px}
-#sourceLinks span {min-width:0;font-size:15px;font-weight:550}
+:is(#sourceLinks,#records details > div:last-child) {display:grid;gap:8px}
+:is(#sourceLinks,#records details > div:last-child) a {display:flex;align-items:center;gap:12px;padding:11px 14px;border:1px solid var(--edge);border-radius:14px;color:var(--text);background:var(--inside);text-decoration:none;overflow-wrap:anywhere}
+:is(#sourceLinks,#records details > div:last-child) a:hover,:is(#sourceLinks,#records details > div:last-child) a:focus-visible {border-color:var(--accent);background:var(--soft)}
+:is(#sourceLinks,#records details > div:last-child) a::after {content:"↗";margin-left:auto;color:var(--accent);font-size:20px}
+:is(#sourceLinks,#records details > div:last-child) small {display:block;color:var(--muted);font-size:12px}
+:is(#sourceLinks,#records details > div:last-child) span {min-width:0;font-size:15px;font-weight:550}
 #comparison {margin-top:20px;border-top:1px solid var(--edge);padding-top:16px}
 #comparison h3 {margin:0;font-size:17px}
 #diff {max-height:380px;overflow:auto;padding:0;tab-size:4}
@@ -244,6 +244,62 @@ article {border-top:2px solid var(--accent)}
   .brand .bug-mark {width:26px}
   .actions .primary {font-size:13px;padding:10px}
 }
+
+#accountOpen {background:var(--soft);border:1px solid var(--edge);color:var(--accent);border-radius:12px;padding:10px 14px;font-weight:600;font-size:14px}
+#accountOpen:hover {border-color:var(--accent)}
+#accountPanel {padding:26px;max-height:90dvh;overscroll-behavior:contain;background:radial-gradient(ellipse at right top,#996aff20,transparent 55%),var(--panel);box-shadow:0 24px 80px #0005}
+#accountPanel:has(#records) {width:min(580px,94%)}
+body:has(#accountPanel[open]) {overflow:hidden}
+#accountPanel button {margin:0}
+.accountHead {display:flex;align-items:center;justify-content:space-between;gap:14px}
+.accountEmblem .bug-mark {width:44px;height:44px;stroke:none}
+#dismissAccount {font-size:26px;color:var(--muted);width:38px;height:38px;justify-content:center;border-radius:50%;background:var(--soft)}
+#accountTitle {font-size:26px;letter-spacing:-.8px;margin:12px 0 6px}
+#credentials {background:transparent;box-shadow:none;border:0;border-radius:0;overflow:visible;margin:18px 0 8px}
+#credentials label {font-size:14px;font-weight:550}
+:is(#credentials,#recoveryForm) input {display:block;width:100%;font:inherit;font-size:16px;color:var(--text);border:1px solid var(--edge);background:var(--inside);border-radius:12px;padding:13px;margin:6px 0 16px}
+:is(#credentials,#recoveryForm) input:focus {outline:2px solid var(--accent)}
+#accountPanel #switchAuth,#accountSubmit {width:100%;justify-content:center;min-height:44px}
+#switchAuth,#logout {color:var(--accent);font-size:14px;padding:8px}
+#accountName {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#accountStatus:not(:empty) {margin-top:12px;color:var(--alert);font-size:14px}
+.accountTabs {display:flex;background:var(--inside);padding:4px;border-radius:14px;margin:18px 0}
+.accountTabs button {flex:1;padding:10px 2px;justify-content:center;color:var(--muted);font-weight:600;border-radius:11px;font-size:14px}
+.accountTabs [aria-pressed=true] {background:var(--soft);color:var(--accent)}
+#records details {border-top:1px solid var(--edge);margin:0;padding:14px 0;overflow-wrap:anywhere}
+#records summary {color:var(--text);font-size:15px}
+#records small {display:block;color:var(--muted);font-weight:400;margin-top:5px}
+#records p,#records pre {white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0;font-size:14px}
+#records strong {display:block;margin-top:16px;color:var(--accent)}
+#records a {color:var(--accent)}
+@media(max-width:750px){
+  #accountOpen {padding:9px;min-height:38px}
+  #accountOpen span {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  nav {gap:4px;padding:0 3%}
+  #accountPanel {padding:20px;border-radius:24px 24px 0 0;width:100%;max-width:100%;margin:auto auto 0;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+  #accountPanel:has(#records) {width:100%}
+}
+@media(max-width:370px){
+  #language {--segment:28px}
+  #guide {padding:3px}
+  #theme {width:29px;padding:4px}
+  .brand {gap:2px;font-size:16px}
+}
+@media(prefers-reduced-motion:no-preference){
+  #accountPanel[open],#records details[open] p {animation:appear .22s ease-out}
+}
+#recoveryPanel {width:min(430px,94%);max-height:90dvh;padding:24px;background:radial-gradient(ellipse at top right,#996aff20,transparent 55%),var(--panel)}
+#recoveryPanel h2 {margin:0;font-size:23px}
+#recoveryForm {border:0;box-shadow:none;background:transparent;margin:18px 0 8px;overflow:visible}
+#recoveryForm label {font-size:14px;font-weight:550}
+#recoveryForm fieldset {border:0;padding:0;margin:0;min-width:0}
+#closeRecovery {margin:0;font-size:24px;padding:4px 10px;color:var(--muted)}
+#recoverySubmit {width:100%;margin:0}
+#returnToLogin,#forgotPassword {margin:8px auto;color:var(--accent);padding:8px;font-size:14px}
+#recoveryStatus {margin-top:10px;font-size:14px}
+@media(max-width:750px){
+  #recoveryPanel {width:100%;max-width:100%;margin:auto auto 0;border-radius:24px 24px 0 0;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+}
 </style>
 </head>
 <body>
@@ -269,6 +325,10 @@ article {border-top:2px solid var(--accent)}
   <button type="button" lang="en" value="en">EN</button>
 </div>
 <button id="theme" aria-label="Rang rejimini almashtirish" data-translate-aria-label="theme"><svg class="moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></svg></button>
+<button id="accountOpen" aria-haspopup="dialog" data-translate-aria-label="{% if user.is_authenticated %}historyTitle{% else %}signIn{% endif %}">
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/></svg>
+<span data-translate="{% if user.is_authenticated %}historyTitle{% else %}signIn{% endif %}"></span>
+</button>
 </nav>
 </header>
 <main>
@@ -345,6 +405,8 @@ article {border-top:2px solid var(--accent)}
 <script>
 const $ = selector => document.querySelector(selector)
 const translations = {
+  signIn:['Kirish','Войти','Sign in'],
+  historyTitle:['Shaxsiy tarix','Моя история','My history'],
   sources: ['Tahlilga berilgan manbalar', 'Источники для анализа', 'Sources provided for analysis'],
 
   "practice": [
@@ -798,8 +860,8 @@ for (const [name,[line,reason]] of Object.entries(examples)) {
   $('.chips').append(button)
 }
 $('#source').oninput = updateInput
-function renderSources(sources) {
-  const links = $('#sourceLinks')
+function renderSources(sources, historyRow) {
+  const links = historyRow ? document.createElement('div') : $('#sourceLinks')
   links.replaceChildren()
   for (const source of Array.isArray(sources) ? sources : []) {
     if (typeof source?.title !== 'string' || !source.title.trim() || typeof source.url !== 'string') continue
@@ -818,7 +880,14 @@ function renderSources(sources) {
     link.append(title)
     links.append(link)
   }
-  $('#sources').hidden = !links.childElementCount
+  if (historyRow) {
+    if (links.childElementCount) {
+      recordText(historyRow,'strong',t('sources'))
+      historyRow.append(links)
+    }
+  } else {
+    $('#sources').hidden = !links.childElementCount
+  }
 }
 
 function renderComparison(original, corrected) {
@@ -961,5 +1030,6 @@ $('#language').onclick = event => {
 translatePage()
 updateInput()
 </script>
+{% include "analyzer/account.html" %}
 </body>
 </html>
