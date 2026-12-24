@@ -10,13 +10,20 @@ Bugly helps learners understand tracebacks, inspect a suggested correction and p
 
 - Explanations, hints and suggested fixes in Uzbek, Russian and English
 - Optional source code with a line-by-line comparison of the proposed correction
+- Python reference links for matching errors
 - AI-generated exercises with correct, partial and incorrect verdicts
 - Anonymous browser sessions with reference answers stored on the server
 - Responsive interface, light and dark themes, clipboard support and reduced-motion support
 
 ## Stack
 
-Python, Django, Django REST Framework, PostgreSQL, Google Gemini API, HTML, CSS and JavaScript.
+Python, Django, Django REST Framework, PostgreSQL, Google Gemini API, scikit-learn, HTML, CSS and JavaScript.
+
+## How Bugly finds reference material
+
+I added retrieval-augmented generation (RAG) to the error analyzer. Bugly uses scikit-learn to compare the error message with eight entries in [the Python error knowledge base](knowledge/python_errors.json). It uses TF-IDF and cosine similarity to select the closest match and sends that entry to Gemini alongside the error and any source code.
+
+The analysis shows a link to the reference supplied to Gemini. When the search finds no match, Bugly still analyzes the error and hides the source section.
 
 ## Run locally
 
@@ -39,7 +46,7 @@ Fill in your Gemini key, model and a Django secret key in .env. For local use, s
 
 | Endpoint | Request | Result |
 |---|---|---|
-| POST /api/debug/ | error_message, optional source_code and language | cause, hint, fix, corrected_code |
+| POST /api/debug/ | error_message, optional source_code and language | cause, hint, fix, corrected_code, sources |
 | POST /api/practice/ | error_message, optional language | id, question, code |
 | POST /api/practice/answer/ | practice_id, answer | verdict, feedback |
 
