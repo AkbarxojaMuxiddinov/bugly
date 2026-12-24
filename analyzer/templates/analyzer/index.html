@@ -117,6 +117,14 @@ dialog button {margin:20px 0 0 auto}
 #sourceBox {margin:0;padding:12px 20px;border-top:1px solid var(--edge)}
 #source {display:block;width:100%;height:145px;margin:12px 0 0;padding:12px;border-radius:8px;background:var(--inside);outline:1px solid var(--edge)}
 #source:focus {outline-color:var(--accent)}
+#sources {margin-top:20px}
+#sources h3 {margin:0 0 9px;font-size:14px;color:var(--muted);font-weight:500}
+#sourceLinks {display:grid;gap:8px}
+#sourceLinks a {display:flex;align-items:center;gap:12px;padding:11px 14px;border:1px solid var(--edge);border-radius:14px;color:var(--text);background:var(--inside);text-decoration:none;overflow-wrap:anywhere}
+#sourceLinks a:hover,#sourceLinks a:focus-visible {border-color:var(--accent);background:var(--soft)}
+#sourceLinks a::after {content:"↗";margin-left:auto;color:var(--accent);font-size:20px}
+#sourceLinks small {display:block;color:var(--muted);font-size:12px}
+#sourceLinks span {min-width:0;font-size:15px;font-weight:550}
 #comparison {margin-top:20px;border-top:1px solid var(--edge);padding-top:16px}
 #comparison h3 {margin:0;font-size:17px}
 #diff {max-height:380px;overflow:auto;padding:0;tab-size:4}
@@ -304,6 +312,10 @@ article {border-top:2px solid var(--accent)}
 <details><summary><span data-translate="hint">Ishorani ko‘rish</span></summary><p id="hint"></p></details>
 <details><summary><span data-translate="fix">Tuzatishni ko‘rish</span></summary><div id="fix"></div><button id="copy"><span data-translate="copy">Nusxalash</span></button></details>
 <section id="comparison" hidden><h3><span data-translate="compare">Kod taqqoslash</span></h3><p id="diffState"></p><pre id="diff" tabindex="0" aria-label="Asl va tuzatilgan qatorlar" data-translate-aria-label="diff"></pre></section>
+<section id="sources" hidden aria-labelledby="sourcesTitle">
+  <h3 id="sourcesTitle" data-translate="sources">Tahlilga berilgan manbalar</h3>
+  <div id="sourceLinks"></div>
+</section>
 <section id="practice">
   <div class="practice-header">
     <h2 data-translate="practice"></h2>
@@ -333,6 +345,7 @@ article {border-top:2px solid var(--accent)}
 <script>
 const $ = selector => document.querySelector(selector)
 const translations = {
+  sources: ['Tahlilga berilgan manbalar', 'Источники для анализа', 'Sources provided for analysis'],
 
   "practice": [
     "Xatoni tushundimmi?",
@@ -785,6 +798,29 @@ for (const [name,[line,reason]] of Object.entries(examples)) {
   $('.chips').append(button)
 }
 $('#source').oninput = updateInput
+function renderSources(sources) {
+  const links = $('#sourceLinks')
+  links.replaceChildren()
+  for (const source of Array.isArray(sources) ? sources : []) {
+    if (typeof source?.title !== 'string' || !source.title.trim() || typeof source.url !== 'string') continue
+    let url
+    try { url = new URL(source.url) } catch { continue }
+    if (!['https:', 'http:'].includes(url.protocol)) continue
+    const link = document.createElement('a')
+    link.href = url.href
+    link.target = '_blank'
+    link.rel = 'noopener noreferrer'
+    const title = document.createElement('span')
+    title.textContent = source.title.trim()
+    const domain = document.createElement('small')
+    domain.textContent = url.hostname
+    title.append(domain)
+    link.append(title)
+    links.append(link)
+  }
+  $('#sources').hidden = !links.childElementCount
+}
+
 function renderComparison(original, corrected) {
   const container = $('#comparison')
   container.hidden = !original.trim()
@@ -897,6 +933,7 @@ form.onsubmit = async event => {
       return
     }
     for (const field of ['cause','hint','fix']) showText($('#'+field), data[field])
+    renderSources(data.sources)
     renderComparison(source, data.corrected_code)
     solution = $('#fix pre')?.textContent || $('#fix').textContent
     $('#copy').textContent = $('#fix pre') ? t('copyCode') : t('copy')

@@ -1,0 +1,50 @@
+[
+  {
+    "id": "python-keyerror",
+    "title": "KeyError",
+    "text": "KeyError lug‘atda mavjud bo‘lmagan kalit orqali qiymat olishga uringanda chiqadi. Masalan, user lug‘atida email kaliti bo‘lmasa, user['email'] xato beradi. Kalit borligini oldindan tekshirish yoki user.get('email') orqali qiymat olish mumkin. get() kalit topilmasa None yoki berilgan standart qiymatni qaytaradi.",
+    "url": "https://docs.python.org/3/library/stdtypes.html#dict"
+  },
+  {
+    "id": "python-typeerror",
+    "title": "TypeError",
+    "text": "TypeError amal yoki funksiya mos kelmaydigan turdagi qiymat olganda chiqishi mumkin. Masalan, '5' + 2 matnni butun son bilan qo‘sholmaydi. Arifmetikada qiymatni son sifatida o‘qing, matn biriktirishda esa str(2) dan foydalaning. Tracebackda unsupported operand type kabi xabar uchraydi. Xato matnida: unsupported operand type.",
+    "url": "https://docs.python.org/3.14/library/exceptions.html#TypeError"
+  },
+  {
+    "id": "python-indexerror",
+    "title": "IndexError",
+    "text": "IndexError ketma-ketlikdagi mavjud bo‘lmagan indeksga murojaat qilinganda chiqadi. Masalan, ['a', 'b'][2] xato beradi, chunki indekslar 0 va 1. Indeksni tekshiring yoki barcha elementlarni ko‘rish uchun for orqali aylaning. Xato matnida: list index out of range.",
+    "url": "https://docs.python.org/3.14/library/exceptions.html#IndexError"
+  },
+  {
+    "id": "python-valueerror",
+    "title": "ValueError",
+    "text": "ValueError qiymat turi mos, lekin qiymatning o‘zi amalga yaroqsiz bo‘lganda chiqishi mumkin. Masalan, int('salom') matnni butun songa aylantira olmaydi. Kiritilgan qiymatni tekshiring yoki ValueError holatida foydalanuvchiga tushunarli xabar bering. Xato matnida: invalid literal for int.",
+    "url": "https://docs.python.org/3.14/library/exceptions.html#ValueError"
+  },
+  {
+    "id": "python-zerodivisionerror",
+    "title": "ZeroDivisionError",
+    "text": "ZeroDivisionError nolga bo‘lish yoki nolga bo‘lgandagi qoldiqni hisoblashda chiqadi. Masalan, 10 / 0 xato beradi. Bo‘luvchini oldindan tekshiring va nol uchun dasturga mos natija yoki xabar belgilang. Xato matnida: division by zero.",
+    "url": "https://docs.python.org/3.14/library/exceptions.html#ZeroDivisionError"
+  },
+  {
+    "id": "python-nameerror",
+    "title": "NameError",
+    "text": "NameError Python ishlatilgan nomni tegishli sohada topa olmaganda chiqadi. Masalan, print(total) dan oldin total aniqlanmagan bo‘lishi mumkin. Nom imlosini, qiymat qayerda berilganini va kerakli import borligini tekshiring. Xato matnida: name is not defined.",
+    "url": "https://docs.python.org/3.14/library/exceptions.html#NameError"
+  },
+  {
+    "id": "python-attributeerror",
+    "title": "AttributeError",
+    "text": "AttributeError obyektning so‘ralgan atributi yoki metodi bo‘lmasa chiqishi mumkin. Masalan, None qiymatida strip() metodi yo‘q. Obyektning turini, None bo‘lib qolmaganini va metod nomini tekshiring. Xato matnida: object has no attribute.",
+    "url": "https://docs.python.org/3.14/library/exceptions.html#AttributeError"
+  },
+  {
+    "id": "python-modulenotfounderror",
+    "title": "ModuleNotFoundError",
+    "text": "ModuleNotFoundError import qilinayotgan modul topilmaganda chiqadi. Modul nomi va PyCharm tanlagan Python interpreterini tekshiring. Agar tashqi paket yetishmasa, uni loyiha ishlatayotgan virtual muhitga o‘rnating. Xato matnida: no module named.",
+    "url": "https://docs.python.org/3.14/library/exceptions.html#ModuleNotFoundError"
+  }
+]

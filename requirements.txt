@@ -4,3 +4,4 @@ google-genai>=1.55,<4
 python-dotenv>=1,<2
 dj-database-url>=2,<4
 psycopg[binary]>=3.2,<4
+scikit-learn>=1.6,<2
