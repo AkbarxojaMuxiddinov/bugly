@@ -4,8 +4,8 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework import status
 
-from .serializers import DebugRequestSerializer,PractiseRequestSerializer,PracticeAnswerSerializer
-from .services import analyze_error, generate_practice,evaluate_practice
+from .serializers import DebugRequestSerializer,PractiseRequestSerializer,PracticeAnswerSerializer,SimplifyRequestSerializer
+from .services import analyze_error, generate_practice,evaluate_practice,simplify_explanation
 from .models import AnalysisRecord, Practise
 
 class DebugView(APIView):
@@ -102,5 +102,26 @@ class PracticeAnswerView(APIView):
         if practice.user_id is not None:
             practice.result = result
             practice.save(update_fields=["result"])
+
+        return Response(result)
+
+
+class SimplifyView(APIView):
+    def post(self, request):
+        serializer = SimplifyRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            result = simplify_explanation(
+                serializer.validated_data["error_message"],
+                serializer.validated_data["previous_cause"],
+                language=serializer.validated_data["language"],
+            )
+
+        except APIError:
+            return Response(
+                {"detail": "Soddaroq tushuntirish olinmadi. Keyinroq qayta urinib ko‘ring."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
 
         return Response(result)

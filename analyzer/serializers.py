@@ -25,3 +25,9 @@ class PracticeAnswerSerializer(serializers.Serializer):
         min_length=3,
         max_length=3000,
     )
+
+
+class SimplifyRequestSerializer(serializers.Serializer):
+    error_message = serializers.CharField(min_length=5, max_length=5000)
+    language = serializers.ChoiceField(choices=("uz", "ru", "en"), default="uz")
+    previous_cause = serializers.CharField(max_length=5000)
