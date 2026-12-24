@@ -142,8 +142,8 @@ def request_password_reset(request):
                     settings.DEFAULT_FROM_EMAIL,
                     [account.address],
                 )
-            except (SMTPException, OSError):
-                logger.warning("Bugly password reset email could not be sent")
+            except (SMTPException, OSError) as exc:
+                logger.warning("Bugly mail failure: %s, SMTP code %s", type(exc).__name__, getattr(exc, "smtp_code", None))
     return JsonResponse({"accepted": True}, status=202)
 
 
