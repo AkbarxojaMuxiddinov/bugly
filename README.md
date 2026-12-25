@@ -26,9 +26,13 @@ Python, Django, Django REST Framework, PostgreSQL, Google Gemini API, scikit-lea
 
 ## How Bugly finds reference material
 
-I added retrieval-augmented generation (RAG) to the error analyzer. Bugly uses scikit-learn to compare the error message with eight entries in [the Python error knowledge base](knowledge/python_errors.json). It uses TF-IDF and cosine similarity to select the closest match and sends that entry to Gemini alongside the error and any source code.
+I strengthened retrieval-augmented generation (RAG) with Google Gemini embeddings. Eight Python error references are embedded using gemini-embedding-001 and stored in knowledge/embeddings.json. Each reference has a 3072-dimensional vector. The user query is embedded with RETRIEVAL_QUERY and compared against reference vectors using cosine similarity.
 
-The analysis shows a link to the reference supplied to Gemini. When the search finds no match, Bugly still analyzes the error and hides the source section.
+Semantic retrieval replaces the earlier TF-IDF search, allowing differently worded queries to match the same error. The best reference is sent to Gemini as context and displayed as a source link.
+
+The initial similarity threshold is 0.58, checked with a few relevant and unrelated queries. It needs broader evaluation. If the index is missing, out of date or embedding retrieval fails, analysis continues without retrieved references. Each search makes an embedding API request, adding latency and provider usage.
+
+After changing knowledge/python_errors.json or the embedding model, configure GEMINI_API_KEY and GEMINI_EMBEDDING_MODEL and run python build_embeddings.py. This sends reference texts to Google Gemini. Commit the rebuilt index with the knowledge changes and use the same embedding model in deployment.
 
 ## Run locally
 
