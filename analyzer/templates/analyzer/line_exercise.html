@@ -1,0 +1,248 @@
+<style>
+#huntOpen {
+  width:100%; margin:24px 0 0; text-align:left; gap:15px; padding:16px 19px;
+  border:1px solid var(--edge); border-radius:18px;
+  background:linear-gradient(110deg,#9975ff17,transparent 65%,#39cfbb0f),var(--panel)
+}
+#huntOpen:hover {border-color:var(--accent);transform:translateY(-2px)}
+#huntOpen svg:first-child {width:44px;height:44px;padding:9px;background:var(--soft);color:var(--accent);border-radius:14px;flex:none}
+#huntOpen small {display:block;color:var(--muted);font-size:13px}
+#huntOpen svg:last-child {margin-left:auto;color:var(--accent);flex:none}
+#hunt {width:min(600px,96%);max-height:92dvh;padding:clamp(15px,4vw,28px);overscroll-behavior:contain;box-shadow:0 25px 90px #0004}
+#hunt[open],#huntResult:not([hidden]) {animation:huntIn .24s ease-out}
+@keyframes huntIn {from {opacity:0;transform:translateY(9px)}}
+body:has(#hunt[open]) {overflow:hidden}
+#hunt button {margin:0}
+#hunt h2 {margin:0;font-size:clamp(18px,4vw,23px);line-height:1.2}
+#hunt .row {justify-content:space-between}
+#huntClose {width:40px;height:40px;justify-content:center;border-radius:50%;background:var(--soft);flex:none}
+#huntTask {margin:10px 0 16px;font-size:15px}
+#huntEditor {background:var(--inside);border:1px solid var(--edge);border-radius:15px;padding-bottom:8px;margin-bottom:18px;overflow:hidden}
+#huntFile {padding:11px 15px;border-bottom:1px solid var(--edge);margin-bottom:8px;font:13px Consolas,monospace;color:var(--muted)}
+#huntFile span {color:var(--accent);font:600 13px "Segoe UI",sans-serif}
+#huntCode button {width:100%;min-height:50px;padding:10px 12px;text-align:left;border-left:3px solid transparent;gap:12px}
+#huntCode button:hover {background:var(--soft)}
+#huntCode button:focus-visible {outline-offset:-3px}
+#huntCode button[aria-pressed=true] {background:#9671ff21;border-color:var(--accent);color:var(--text)}
+#huntCode button:after {content:"";margin-left:auto;width:16px;height:16px;border-radius:50%;border:1px solid var(--edge);flex:none}
+#huntCode button[aria-pressed=true]:after {background:var(--accent);box-shadow:inset 0 0 0 4px var(--inside);border-color:var(--accent)}
+#huntCode span {color:var(--muted);font:14px monospace}
+#huntCode code {white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;font-size:clamp(13px,3vw,16px)}
+#huntCode em {color:var(--accent);font-style:normal}
+#hunt label {font-weight:600;font-size:15px}
+#huntCount,#huntStatus {font-size:13px;color:var(--muted)}
+#huntReason {display:block;margin:8px 0;width:100%;padding:12px 14px;background:var(--inside);border:1px solid var(--edge);border-radius:14px;font:16px/1.45 "Segoe UI",sans-serif;resize:vertical;min-height:90px}
+#huntReason:focus {border-color:var(--accent);box-shadow:0 0 0 3px #956aff1a}
+#huntStatus:not(:empty) {margin:12px 0;color:var(--alert)}
+#huntCheck {width:100%;justify-content:center;min-height:48px;margin-top:14px}
+#huntCheck:disabled:before {content:"";width:15px;height:15px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:huntSpin .8s linear infinite}
+@keyframes huntSpin {to {transform:rotate(360deg)}}
+#huntResult {margin-top:16px;padding:15px;border-radius:15px;background:var(--soft);overflow-wrap:anywhere;font-size:15px}
+#huntResult p {margin-top:4px;color:var(--text)}
+#huntResult div+div {border-top:1px solid var(--edge);margin-top:12px;padding-top:12px}
+#huntResult b {color:var(--accent)}
+#huntResult [data-grade=incorrect] {color:var(--alert)}
+#huntResult [data-grade=correct] {color:#54ddba}
+.light #huntResult [data-grade=correct] {color:#00735d}
+#huntRetry {color:var(--accent);padding:10px 0}
+@media(max-width:480px) {
+  #huntOpen {gap:10px;padding:14px;font-size:15px}
+  #hunt {margin:auto auto 0;width:100%;max-width:100%;border-radius:22px 22px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+  #huntCode button {gap:8px;padding:10px 8px}
+}
+@media(prefers-reduced-motion:reduce) {
+  #hunt[open],#huntResult:not([hidden]),#huntCheck:disabled:before {animation:none}
+  #huntOpen:hover {transform:none}
+}
+</style>
+<button type="button" id="huntOpen" aria-haspopup="dialog">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V4h4m10 0h4v4M3 16v4h4m10 0h4v-4M7 9l3 3-3 3m6 0h4"/></svg>
+  <span><strong data-hunt="title"></strong><small data-hunt="subtitle"></small></span>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+</button>
+<dialog id="hunt" aria-labelledby="huntTitle">
+  <div class="row"><h2 id="huntTitle" data-hunt="title"></h2>
+    <button id="huntClose" autofocus><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
+  </div>
+  <div id="huntBody" hidden>
+    <p id="huntTask" data-hunt="task"></p>
+    <div id="huntEditor">
+      <div class="row" id="huntFile">main.py<span id="huntSelected"></span></div>
+      <div id="huntCode" role="group" aria-labelledby="huntTask"></div>
+    </div>
+    <div class="row"><label for="huntReason" data-hunt="why"></label><span id="huntCount"></span></div>
+    <textarea id="huntReason" rows="3" maxlength="2000" minlength="5" required></textarea>
+  </div>
+  <p id="huntStatus" role="status"></p>
+  <button id="huntRetry" data-hunt="retry" hidden></button>
+  <button class="primary" id="huntCheck" hidden></button>
+  <div id="huntResult" role="status" tabindex="-1" hidden>
+    <div><b id="huntLineGrade"></b><p id="huntHint"></p></div>
+    <div><b id="huntAI"></b><p id="huntFeedback"></p></div>
+  </div>
+</dialog>
+<script>
+;(() => {
+  const words = {
+    title:['Xato qatorini toping','Найдите строку с ошибкой','Find the faulty line'],
+    subtitle:['Qatorni tanlang, sababini yozing va AI bahosini oling','Выберите строку, объясните причину и получите оценку ИИ','Pick a line, explain why and get AI feedback'],
+    task:['Python qaysi qatorda xato beradi? O‘sha qatorni bosing.','На какой строке Python выдаст ошибку? Нажмите на неё.','Which line raises an error? Tap that line.'],
+    why:['Nega xato chiqadi?','Почему возникает ошибка?','Why does it fail?'],
+    placeholder:['Sababini o‘z so‘zingiz bilan yozing…','Объясните своими словами…','Explain in your own words…'],
+    close:['Yopish','Закрыть','Close'],
+    line:['Qator','Строка','Line'],
+    choose:['Avval qatorni tanlang.','Сначала выберите строку.','Select a line first.'],
+    short:['Kamida 5 ta belgi yozing.','Введите минимум 5 символов.','Enter at least 5 characters.'],
+    check:['Javobni tekshirish','Проверить ответ','Check answer'],
+    loading:['Mashq yuklanmoqda…','Загружаем задание…','Loading exercise…'],
+    busy:['AI izohni tekshiryapti…','ИИ проверяет объяснение…','Reviewing your explanation…'],
+    retry:['Qayta urinish','Повторить','Try again'],
+    failed:['So‘rov bajarilmadi. Qayta urinib ko‘ring.','Не удалось выполнить запрос. Попробуйте ещё раз.','Request failed. Please try again.'],
+    right:['Qator to‘g‘ri','Строка выбрана верно','Correct line'],
+    wrong:['Boshqa qatorni sinab ko‘ring','Попробуйте другую строку','Try another line'],
+    ai:['AI bahosi','Оценка ИИ','AI feedback'],
+    correct:['To‘g‘ri','Верно','Correct'],
+    partial:['Qisman to‘g‘ri','Частично верно','Partially correct'],
+    incorrect:['Noto‘g‘ri','Неверно','Incorrect'],
+    offline:['AI hozir izohni baholay olmadi. Qayta urinib ko‘ring.','ИИ не смог оценить объяснение. Попробуйте ещё раз.','AI feedback is unavailable. Try again.']
+  }
+  const tr = key => words[key][languages.indexOf(language)]
+  const modal = $('#hunt')
+  const open = $('#huntOpen')
+  const code = $('#huntCode')
+  const reason = $('#huntReason')
+  const check = $('#huntCheck')
+  const result = $('#huntResult')
+  const status = $('#huntStatus')
+  const retry = $('#huntRetry')
+  let exercise, selected, request
+  $('.chips').after(open)
+
+  function translate() {
+    document.querySelectorAll('[data-hunt]').forEach(el => el.textContent = tr(el.dataset.hunt))
+    $('#huntClose').ariaLabel = tr('close')
+    reason.placeholder = tr('placeholder')
+    check.textContent = tr('check')
+    resetFeedback()
+  }
+
+  function resetFeedback() {
+    result.hidden = true
+    status.textContent = ''
+    $('#huntCount').textContent = reason.value.length + ' / 2000'
+    $('#huntSelected').textContent = selected ? tr('line') + ' ' + selected : 'Python'
+  }
+
+  function drawLines() {
+    code.replaceChildren()
+    exercise.code.trimEnd().split(/\r?\n/).forEach((line,index) => {
+      const button = document.createElement('button')
+      const number = document.createElement('span')
+      const snippet = document.createElement('code')
+      number.textContent = index + 1
+      button.setAttribute('aria-pressed','false')
+      for (const part of line.split(/("[^"]*"|'[^']*')/g)) {
+        if (/^["']/.test(part)) {
+          const token = document.createElement('em')
+          token.textContent = part
+          snippet.append(token)
+        } else snippet.append(part)
+      }
+      button.append(number,snippet)
+      button.onclick = () => {
+        selected = index + 1
+        for (const row of code.children) row.setAttribute('aria-pressed',row === button)
+        resetFeedback()
+      }
+      code.append(button)
+    })
+  }
+
+  function display(data) {
+    const line = $('#huntLineGrade')
+    line.textContent = tr(data.correct ? 'right' : 'wrong') + ' · ' + selected
+    line.dataset.grade = data.correct ? 'correct' : 'incorrect'
+    const hint = $('#huntHint')
+    hint.textContent = data.correct ? data.feedback : data.hint
+    if (exercise.id === 'missing-email' && language !== 'uz') {
+      hint.textContent = language === 'ru'
+        ? (data.correct ? 'В словаре user нет ключа «email». Обращение к нему вызывает KeyError.' : 'Сравните ключи словаря с ключом, который запрашивает код.')
+        : (data.correct ? 'The user dictionary has no “email” key. Looking it up raises KeyError.' : 'Compare the dictionary keys with the key the code requests.')
+    }
+    const grade = data.evaluation?.verdict
+    const ai = $('#huntAI')
+    ai.dataset.grade = grade || ''
+    ai.textContent = grade ? tr('ai') + ' · ' + tr(grade) : tr('ai')
+    $('#huntFeedback').textContent = data.evaluation?.feedback || tr('offline')
+    result.hidden = false
+    result.focus({preventScroll:true})
+    result.scrollIntoView({block:'nearest'})
+  }
+
+  async function send(grading) {
+    if (request) return
+    const controller = new AbortController()
+    request = controller
+    const timeout = setTimeout(() => controller.abort('timeout'),35000)
+    retry.hidden = true
+    resetFeedback()
+    const options = {signal:controller.signal}
+    if (grading) {
+      options.method = 'POST'
+      options.headers = {'Content-Type':'application/json','X-CSRFToken':form.elements.csrfmiddlewaretoken.value}
+      options.body = JSON.stringify({exercise_id:exercise.id,selected_line:selected,explanation:reason.value.trim(),language})
+      check.textContent = tr('busy')
+    } else status.textContent = tr('loading')
+    for (const el of [check,reason,...code.children]) el.disabled = true
+    try {
+      const response = await fetch(grading ? "{% url 'line-exercise-answer' %}" : "{% url 'line-exercise' %}",options)
+      if (!response.ok) throw new Error()
+      const data = await response.json()
+      if (request !== controller) return
+      if (grading) display(data)
+      else {
+        if (!data.id || !data.code) throw new Error()
+        exercise = data
+        drawLines()
+        status.textContent = ''
+        $('#huntBody').hidden = check.hidden = false
+      }
+    } catch {
+      if (request !== controller) return
+      status.textContent = tr('failed')
+      retry.hidden = grading
+    } finally {
+      clearTimeout(timeout)
+      if (request === controller) unlock()
+    }
+  }
+
+  function unlock() {
+    request = null
+    check.textContent = tr('check')
+    for (const el of [check,reason,...code.children]) el.disabled = false
+  }
+  check.onclick = () => {
+    if (!selected) {
+      status.textContent = tr('choose')
+      code.firstElementChild.focus()
+    } else if (reason.value.trim().length < 5) {
+      status.textContent = tr('short')
+      reason.focus()
+    } else send(true)
+  }
+  reason.oninput = resetFeedback
+  open.onclick = () => {
+    modal.showModal()
+    if (!exercise) send(false)
+  }
+  retry.onclick = () => send(false)
+  $('#huntClose').onclick = () => modal.close()
+  modal.onclose = () => {
+    request?.abort()
+    unlock()
+  }
+  new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
+  translate()
+})()
+</script>

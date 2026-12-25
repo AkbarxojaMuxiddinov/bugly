@@ -1,0 +1,12 @@
+[
+  {
+    "id": "missing-email",
+    "title": "Lugatdan qiymat olish",
+    "question": "Kod ishga tushganda qaysi qatorda?",
+    "code": "user = {\"name\": \"Ali\"}\nprint(user[\"email\"])",
+    "correct_line": 2,
+    "explanation": "user lug‘atida email kaliti mavjud emas. Ikkinchi qatorda shu kalit orqali qiymat olish KeyError chiqaradi.",
+    "hint": "Lug‘atdagi kalitlarni qiymat olinayotgan kalit bilan taqqoslang."
+
+  }
+]

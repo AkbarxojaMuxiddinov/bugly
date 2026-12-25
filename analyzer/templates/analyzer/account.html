@@ -30,12 +30,15 @@
     <label id="confirmRow" hidden><span data-translate="confirmPassword"></span>
       <input name="password2" type="password" autocomplete="new-password" disabled required>
     </label>
+    <p id="accountStatus" role="alert" aria-live="polite"></p>
     <button class="primary" id="accountSubmit" type="submit"></button>
   </form>
   <button id="forgotPassword" data-translate="forgotPassword"></button>
   <button id="switchAuth"></button>
   {% endif %}
+  {% if user.is_authenticated %}
   <p id="accountStatus" role="status"></p>
+  {% endif %}
 </dialog>
 <dialog id="recoveryPanel" aria-labelledby="recoveryTitle">
   <div class="accountHead">

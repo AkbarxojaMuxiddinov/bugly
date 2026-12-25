@@ -1,3 +1,9 @@
+try:
+    from httpx2 import TransportError
+except ImportError:
+    from httpx import TransportError
+from .services import evaluate_line_explanation
+from .serializers import LineAnswerSerializer
 from django.shortcuts import get_object_or_404
 from google.genai.errors import APIError
 from rest_framework.response import Response
@@ -7,6 +13,11 @@ from rest_framework import status
 from .serializers import DebugRequestSerializer,PractiseRequestSerializer,PracticeAnswerSerializer,SimplifyRequestSerializer
 from .services import analyze_error, generate_practice,evaluate_practice,simplify_explanation
 from .models import AnalysisRecord, Practise
+from .line_exercises import get_line_exercise
+
+
+
+
 
 class DebugView(APIView):
     def post(self, request):
@@ -71,7 +82,7 @@ class PracticeView(APIView):
                 "code": practice.code,
             },
             status=status.HTTP_201_CREATED,
-        )   
+        )
 
 
 
@@ -123,5 +134,81 @@ class SimplifyView(APIView):
                 {"detail": "Soddaroq tushuntirish olinmadi. Keyinroq qayta urinib ko‘ring."},
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
             )
+
+        return Response(result)
+
+
+
+class LineExerciseView(APIView):
+    def get(self, request):
+        exercise_id = request.query_params.get(
+            "exercise_id",
+            "missing-email",
+        )
+        exercise = get_line_exercise(exercise_id)
+
+        if exercise is None:
+            return Response(
+                {"detail": "Mashq topilmadi."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        return Response(
+            {
+                "id": exercise["id"],
+                "title": exercise["title"],
+                "question": exercise["question"],
+                "code": exercise["code"],
+            }
+        )
+
+
+
+
+class LineAnswerView(APIView):
+    def post(self, request):
+        serializer = LineAnswerSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+
+        exercise = get_line_exercise(data["exercise_id"])
+        if exercise is None:
+            return Response(
+                {"detail": "Mashq topilmadi."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        selected_line = data["selected_line"]
+        line_count = len(exercise["code"].splitlines())
+        if selected_line > line_count:
+            return Response(
+                {"selected_line": ["Kodda bunday qator mavjud emas."]},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        correct = selected_line == exercise["correct_line"]
+        result = {
+            "exercise_id": exercise["id"],
+            "selected_line": selected_line,
+            "correct": correct,
+        }
+
+        if correct:
+            result["feedback"] = exercise["explanation"]
+        else:
+            result["feedback"] = "Bu qator mos kelmadi. Yana urinib ko‘ring."
+            result["hint"] = exercise["hint"]
+
+        try:
+            result["evaluation"] = evaluate_line_explanation(
+                exercise,
+                selected_line,
+                data["explanation"],
+                language=data["language"],
+            )
+            result["evaluation_status"] = "completed"
+        except (APIError, TransportError, ValueError):
+            result["evaluation"] = None
+            result["evaluation_status"] = "unavailable"
 
         return Response(result)

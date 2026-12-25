@@ -11,6 +11,9 @@ Bugly helps learners understand tracebacks, inspect a suggested correction and p
 - Explanations, hints and suggested fixes in Uzbek, Russian and English
 - Optional source code with a line-by-line comparison of the proposed correction
 - Python reference links for matching errors
+- Clickable Python lines in a find-the-error exercise, with a written explanation
+- Separate server-side line checks and AI grading of the explanation
+- Progressive simpler explanations through the “I did not understand” action
 - AI-generated exercises with correct, partial and incorrect verdicts
 - Account registration with email, session login and private analysis and exercise history
 - Password reset by email with one-use links that expire after one hour
@@ -49,6 +52,9 @@ Fill in your Gemini key, model and a Django secret key in .env. For local use, s
 | Endpoint | Request | Result |
 |---|---|---|
 | POST /api/debug/ | error_message, optional source_code and language | cause, hint, fix, corrected_code, sources |
+| GET /api/line-exercise/ | optional exercise_id | id, title, question, code |
+| POST /api/line-exercise/answer/ | exercise_id, selected_line, explanation, optional language | correct, feedback, evaluation, evaluation_status |
+| POST /api/simplify/ | error_message, previous_cause, optional language | simplified explanation |
 | POST /api/practice/ | error_message, optional language | id, question, code |
 | POST /api/practice/answer/ | practice_id, answer | verdict, feedback |
 
@@ -76,3 +82,8 @@ Account endpoints are under /api/accounts/. Registration accepts username, email
 Configure EMAIL_HOST, EMAIL_PORT, EMAIL_HOST_USER, EMAIL_HOST_PASSWORD, EMAIL_USE_TLS and DEFAULT_FROM_EMAIL for SMTP. PUBLIC_BASE_URL must point to the public site. Gmail requires an app password. Secret values belong in environment variables.
 
 Earlier accounts without a recovery email cannot use email reset.
+## Find the faulty line
+
+The learner selects a numbered code line and explains the cause in their own words. Django checks the selected line against the exercise stored on the server. Gemini independently grades the explanation as correct, partial or incorrect. If AI grading is unavailable, the line check still returns a result. The dialog supports Uzbek, Russian and English, keyboard selection and mobile screens.
+
+The current exercise library contains one curated KeyError exercise in exercises/line_errors.json. The exercise endpoint omits the correct line and reference explanation. This activity is currently separate from saved account history.

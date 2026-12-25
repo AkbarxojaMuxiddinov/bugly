@@ -11,7 +11,7 @@ class DebugRequestSerializer(serializers.Serializer):
         allow_blank=True,
         max_length=10000,
         trim_whitespace=False,
-    ) 
+    )
 
 
 class PractiseRequestSerializer(serializers.Serializer):
@@ -31,3 +31,16 @@ class SimplifyRequestSerializer(serializers.Serializer):
     error_message = serializers.CharField(min_length=5, max_length=5000)
     language = serializers.ChoiceField(choices=("uz", "ru", "en"), default="uz")
     previous_cause = serializers.CharField(max_length=5000)
+
+
+
+class LineAnswerSerializer(serializers.Serializer):
+    language = serializers.ChoiceField(choices=("uz", "ru", "en"), default="uz")
+    exercise_id = serializers.CharField(max_length=100)
+    selected_line = serializers.IntegerField(min_value=1)
+    explanation = serializers.CharField(
+        min_length=5,
+        max_length=2000,
+
+
+    )

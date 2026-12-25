@@ -262,7 +262,8 @@ body:has(#accountPanel[open]) {overflow:hidden}
 #accountPanel #switchAuth,#accountSubmit {width:100%;justify-content:center;min-height:44px}
 #switchAuth,#logout {color:var(--accent);font-size:14px;padding:8px}
 #accountName {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#accountStatus:not(:empty) {margin-top:12px;color:var(--alert);font-size:14px}
+#accountStatus:empty {display:none}
+#accountStatus:not(:empty) {margin:0 0 14px;padding:11px 13px;border:1px solid currentColor;border-radius:12px;background:var(--inside);color:var(--alert);font-size:14px;line-height:1.5}
 .accountTabs {display:flex;background:var(--inside);padding:4px;border-radius:14px;margin:18px 0}
 .accountTabs button {flex:1;padding:10px 2px;justify-content:center;color:var(--muted);font-weight:600;border-radius:11px;font-size:14px}
 .accountTabs [aria-pressed=true] {background:var(--soft);color:var(--accent)}
@@ -1183,5 +1184,6 @@ translatePage()
 updateInput()
 </script>
 {% include "analyzer/account.html" %}
+{% include "analyzer/line_exercise.html" %}
 </body>
 </html>
