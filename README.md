@@ -91,3 +91,9 @@ Earlier accounts without a recovery email cannot use email reset.
 The learner selects a numbered code line and explains the cause in their own words. Django checks the selected line against the exercise stored on the server. Gemini independently grades the explanation as correct, partial or incorrect. If AI grading is unavailable, the line check still returns a result. The dialog supports Uzbek, Russian and English, keyboard selection and mobile screens.
 
 The current exercise library contains one curated KeyError exercise in exercises/line_errors.json. The exercise endpoint omits the correct line and reference explanation. This activity is currently separate from saved account history.
+
+## Tests
+
+Install development dependencies with python -m pip install -r requirements-dev.txt, then run python -m pytest -v.
+
+Five pytest-django tests cover the line exercise endpoints: hidden answers, unknown exercise IDs, invalid line numbers, independent line and explanation verdicts, and continued line checking when AI evaluation fails. AI calls are mocked, so these tests do not use Gemini credits or measure model quality. These tests cover the line exercise feature rather than the entire application.
