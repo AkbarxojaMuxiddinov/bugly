@@ -96,4 +96,4 @@ The current exercise library contains one curated KeyError exercise in exercises
 
 Install development dependencies with python -m pip install -r requirements-dev.txt, then run python -m pytest -v.
 
-Five pytest-django tests cover the line exercise endpoints: hidden answers, unknown exercise IDs, invalid line numbers, independent line and explanation verdicts, and continued line checking when AI evaluation fails. AI calls are mocked, so these tests do not use Gemini credits or measure model quality. These tests cover the line exercise feature rather than the entire application.
+Seven tests cover the line exercise endpoints and source retrieval. The retrieval tests check that the closest reference is selected and an unrelated query returns no source. AI calls are mocked, so these tests do not use Gemini credits or measure model quality.
